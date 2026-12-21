@@ -1,6 +1,7 @@
 ---
 import '@/styles/global.css';
 import { SITE } from '@/config';
+import { getMessages } from '@/lib/i18n';
 import Header from '@/components/Header.astro';
 import Footer from '@/components/Footer.astro';
 import SearchModal from '@/components/SearchModal.svelte';
@@ -25,6 +26,7 @@ interface Props {
 const { title, description, ogImage, canonicalURL, lang, schema } = Astro.props;
 const canonical = new URL(canonicalURL || Astro.url.pathname, Astro.site);
 const pageLang = lang || SITE.lang;
+const messages = getMessages(pageLang);
 const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 const pageDescription = description || SITE.desc;
 const pageOgImage = new URL(ogImage || SITE.ogImage, Astro.site);
@@ -88,7 +90,7 @@ const gaScript = `
     <link
       rel="alternate"
       type="application/rss+xml"
-      title={`${SITE.title} RSS Feed`}
+      title={messages.rssFeed(SITE.title)}
       href="/rss.xml"
     />
 

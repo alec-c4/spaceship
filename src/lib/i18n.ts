@@ -1,5 +1,8 @@
 const en = {
   search: 'Search',
+  linkToSection: 'Link to section',
+  rssFeed: (title: string) => `${title} RSS Feed`,
+  postOn: (title: string) => `A post on ${title}`,
   searchPlaceholder: 'Search post titles or descriptions…',
   cancel: 'Cancel',
   startSearching: 'Start typing to search…',
@@ -81,6 +84,9 @@ const en = {
 
 const ru: typeof en = {
   search: 'Поиск',
+  linkToSection: 'Ссылка на раздел',
+  rssFeed: (title) => `RSS-лента ${title}`,
+  postOn: (title) => `Статья в ${title}`,
   searchPlaceholder: 'Поиск по заголовкам и описаниям…',
   cancel: 'Закрыть',
   startSearching: 'Начните вводить запрос…',

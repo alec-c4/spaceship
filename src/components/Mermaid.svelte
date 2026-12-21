@@ -1,5 +1,7 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { SITE } from '@/config';
+  import { getMessages } from '@/lib/i18n';
   import { getMermaidConfig } from '@/lib/mermaid-config';
 
   interface Props {
@@ -7,6 +9,8 @@
   }
 
   let { chart }: Props = $props();
+  let pageLang = $state(SITE.lang);
+  const messages = $derived(getMessages(pageLang));
   let svgContent = $state('');
   let error = $state('');
   let mermaidModule: typeof import('mermaid') | null = null;
@@ -30,6 +34,7 @@
   }
 
   onMount(() => {
+    pageLang = document.documentElement.lang;
     let observer: MutationObserver | undefined;
 
     (async () => {
@@ -72,8 +77,8 @@
       <div
         class="w-8 h-8 border-2 border-primary/30 border-t-primary rounded-full animate-spin"
       ></div>
-      <div class="text-xs text-muted-foreground font-medium uppercase tracking-wider">
-        Generating Diagram
+      <div role="status" class="text-xs text-muted-foreground font-medium uppercase tracking-wider">
+        {messages.generatingDiagram}
       </div>
     </div>
   </div>

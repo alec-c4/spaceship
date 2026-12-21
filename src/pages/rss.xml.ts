@@ -1,4 +1,5 @@
 import rss from '@astrojs/rss';
+import { getLocale } from '@/lib/i18n';
 import type { CollectionEntry } from 'astro:content';
 import { SITE } from '@/config';
 import type { APIContext } from 'astro';
@@ -24,6 +25,6 @@ export async function GET(context: APIContext) {
       link: `/posts/${getPostSlug(post)}/`,
       categories: post.data.tags,
     })),
-    customData: `<language>en-us</language>`,
+    customData: `<language>${getLocale(SITE.lang)}</language>`,
   });
 }

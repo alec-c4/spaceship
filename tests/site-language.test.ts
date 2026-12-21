@@ -69,3 +69,19 @@ pubDate: 2020-01-01
     assert.ok(html.includes(text), `Missing translation in ${file}: ${text}`);
   }
 });
+
+test('uses SITE.lang for RSS language metadata', async (t) => {
+  const fixture = await buildSite(
+    t,
+    `---
+title: Статья
+description: Описание
+pubDate: 2020-01-01
+---
+Текст.
+`,
+    'ru'
+  );
+  const rss = await readFile(path.join(fixture, 'dist/rss.xml'), 'utf8');
+  assert.ok(rss.includes('<language>ru</language>'));
+});

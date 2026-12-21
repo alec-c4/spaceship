@@ -1,5 +1,6 @@
 import { defineCollection } from 'astro:content';
 import { z } from 'zod';
+import { SITE } from '@/config';
 import { glob } from 'astro/loaders';
 
 const posts = defineCollection({
@@ -20,7 +21,7 @@ const posts = defineCollection({
     canonicalURL: z.url().optional(),
     showCTA: z.boolean().default(true),
     showComments: z.boolean().default(true),
-    lang: z.string().default('en'),
+    lang: z.string().default(SITE.lang),
     series: z
       .object({
         id: z.string(),
@@ -62,7 +63,7 @@ const appearances = defineCollection({
     media: z.enum(['video', 'audio', 'text']).optional(),
     link: z.url(),
     description: z.string().optional(),
-    lang: z.string().default('en'),
+    lang: z.string().default(SITE.lang),
     duration: z.string().optional(),
   }),
 });

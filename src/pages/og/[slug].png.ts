@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import satori from 'satori';
+import { getLocale, getMessages } from '@/lib/i18n';
 import { loadOgFonts } from '@/lib/og-fonts';
 import { html } from 'satori-html';
 import { Resvg } from '@resvg/resvg-js';
@@ -17,6 +18,7 @@ export async function getStaticPaths() {
 
 export const GET: APIRoute = async ({ props }) => {
   const { post } = props;
+  const messages = getMessages(post.data.lang || SITE.lang);
 
   const fonts = await loadOgFonts();
   const fontFamily = fonts.map((font) => `'${font.name}'`).join(', ');
@@ -53,7 +55,7 @@ export const GET: APIRoute = async ({ props }) => {
       </div>
 
       <div style="font-size: 32px; color: #9ca3af;">
-        ${post.data.description || `A post on ${SITE.title}`}
+        ${post.data.description || messages.postOn(SITE.title)}
       </div>
 
       <div
@@ -68,7 +70,7 @@ export const GET: APIRoute = async ({ props }) => {
         <span style="margin-right: 16px;">${SITE.website.replace(/^https?:\/\//, '')}</span>
         <span>•</span>
         <span style="margin-left: 16px;"
-          >${post.data.pubDate.toLocaleDateString('en-US', { dateStyle: 'long' })}</span
+          >${post.data.pubDate.toLocaleDateString(getLocale(post.data.lang || SITE.lang), { dateStyle: 'long', timeZone: 'UTC' })}</span
         >
       </div>
     </div>

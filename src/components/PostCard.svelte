@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { SITE } from '@/config';
   import { getMessages } from '@/lib/i18n';
   import { formatDate } from '@/lib/utils/date';
   import { getLangFlag } from '@/lib/utils/lang';
@@ -117,7 +118,9 @@
         {/each}
       </div>
 
-      {#if post.data.lang && post.data.lang !== 'en'}
+      {#if post.data.lang && post.data.lang.toLowerCase().split('-')[0] !== SITE.lang
+            .toLowerCase()
+            .split('-')[0]}
         <span class="hidden sm:inline text-border">•</span>
         <div
           class="flex items-center gap-1.5 transition-all cursor-help"

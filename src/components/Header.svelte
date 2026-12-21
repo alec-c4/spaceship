@@ -1,5 +1,8 @@
 <script lang="ts">
   import { SITE } from '@/config';
+  import { getMessages } from '@/lib/i18n';
+
+  const messages = getMessages(SITE.lang);
   import ThemeToggle from './ThemeToggle.svelte';
   import Search from './Search.svelte';
 
@@ -9,10 +12,10 @@
   }
 
   const navLinks: NavLink[] = [
-    { name: 'Posts', href: '/posts' },
-    { name: 'Projects', href: '/projects' },
-    { name: 'Appearances', href: '/appearances' },
-    { name: 'About', href: '/about' },
+    { name: messages.posts, href: '/posts' },
+    { name: messages.projects, href: '/projects' },
+    { name: messages.appearances, href: '/appearances' },
+    { name: messages.about, href: '/about' },
   ];
 </script>
 
@@ -27,8 +30,8 @@
       {SITE.title}
     </a>
     <div class="flex items-center gap-2 lg:hidden">
-      <Search />
-      <ThemeToggle />
+      <Search lang={SITE.lang} />
+      <ThemeToggle lang={SITE.lang} />
     </div>
   </div>
 
@@ -45,8 +48,8 @@
     </div>
     <div class="hidden lg:block h-4 w-px bg-border"></div>
     <div class="hidden lg:flex items-center gap-4">
-      <Search />
-      <ThemeToggle />
+      <Search lang={SITE.lang} />
+      <ThemeToggle lang={SITE.lang} />
     </div>
   </nav>
 </header>

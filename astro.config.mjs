@@ -19,6 +19,19 @@ import {
 } from '@shikijs/transformers';
 
 import { SITE } from './site/config';
+import { getMessages } from './src/lib/i18n';
+
+/** @type {import('@astrojs/markdown-remark').RehypePlugin} */
+function headingLinks() {
+  return (tree, file) => {
+    const messages = getMessages(file.data.astro?.frontmatter?.lang || SITE.lang);
+    rehypeAutolinkHeadings({
+      behavior: 'prepend',
+      properties: { className: ['heading-link'], ariaLabel: messages.linkToSection },
+      content: { type: 'text', value: '#' },
+    })(tree);
+  };
+}
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -45,20 +58,7 @@ export default defineConfig({
       remarkPlugins: [remarkEmoji],
       rehypePlugins: [
         rehypeSlug,
-        [
-          rehypeAutolinkHeadings,
-          {
-            behavior: 'prepend',
-            properties: {
-              className: ['heading-link'],
-              ariaLabel: 'Link to section',
-            },
-            content: {
-              type: 'text',
-              value: '#',
-            },
-          },
-        ],
+        headingLinks,
         [
           rehypeExternalLinks,
           {

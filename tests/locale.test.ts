@@ -37,3 +37,32 @@ test('uses the post language for article controls', async (t) => {
     assert.ok(html.includes(text), `Missing translated article control: ${text}`);
   }
 });
+
+test('uses the post language for heading anchor labels', async (t) => {
+  const fixture = await buildSite(t, post, 'en');
+  const html = await readFile(
+    path.join(fixture, 'dist/posts/canonical-regression/index.html'),
+    'utf8'
+  );
+  assert.ok(html.includes('aria-label="Ссылка на раздел"'));
+});
+
+test('inherits SITE.lang when a post has no explicit language', async (t) => {
+  const fixture = await buildSite(
+    t,
+    `---
+title: Статья
+description: Описание
+pubDate: 2020-01-01
+slug: canonical-regression
+---
+Текст.
+`,
+    'ru'
+  );
+  const html = await readFile(
+    path.join(fixture, 'dist/posts/canonical-regression/index.html'),
+    'utf8'
+  );
+  assert.match(html, /<html lang="ru"/);
+});

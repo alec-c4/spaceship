@@ -1,5 +1,8 @@
 ---
 import { SITE } from '@/config';
+import { getMessages } from '@/lib/i18n';
+
+const messages = getMessages(SITE.lang);
 ---
 
 <header class="flex items-center justify-between p-4">
@@ -8,10 +11,10 @@ import { SITE } from '@/config';
   </a>
   <nav class="flex gap-4">
     <a href="/posts" class="hover:text-gray-400">
-      Blog
+      {messages.blog}
     </a>
     <a href="/about" class="hover:text-gray-400">
-      About
+      {messages.about}
     </a>
   </nav>
 </header>
