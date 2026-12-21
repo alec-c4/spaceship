@@ -45,3 +45,27 @@ tags: [locale-regression-topic]
   );
   assert.ok(tag.includes('По тегу «locale-regression-topic»: 1 статья.'));
 });
+
+test('uses SITE.lang for supporting pages', async (t) => {
+  const fixture = await buildSite(
+    t,
+    `---
+title: Статья
+description: Описание
+pubDate: 2020-01-01
+---
+Текст.
+`,
+    'ru'
+  );
+  const checks = [
+    ['404.html', 'Страница не найдена'],
+    ['projects/index.html', 'Подробнее'],
+    ['appearances/index.html', 'Доклады и публикации'],
+    ['about/index.html', 'Об авторе'],
+  ];
+  for (const [file, text] of checks) {
+    const html = await readFile(path.join(fixture, 'dist', file), 'utf8');
+    assert.ok(html.includes(text), `Missing translation in ${file}: ${text}`);
+  }
+});

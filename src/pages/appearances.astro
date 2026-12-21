@@ -1,5 +1,9 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import { SITE } from '@/config';
+import { getMessages } from '@/lib/i18n';
+
+const messages = getMessages(SITE.lang);
 import { getCollection } from 'astro:content';
 import { formatDate } from '@/lib/utils/date';
 import Breadcrumbs from '@/components/Breadcrumbs.svelte';
@@ -21,15 +25,15 @@ const appearancesByYear = appearances.reduce(
 const sortedYears = Object.keys(appearancesByYear).sort((a, b) => Number(b) - Number(a));
 ---
 
-<Layout title="Appearances & Publications">
-  <Breadcrumbs items={[{ name: 'Appearances', href: '/appearances' }]} />
+<Layout title={messages.appearancesTitle}>
+  <Breadcrumbs lang={SITE.lang} items={[{ name: messages.appearances, href: '/appearances' }]} />
 
   <div class="mb-12 sm:mb-16 lg:mb-24">
     <h1 class="text-3xl sm:text-4xl lg:text-5xl 3xl:text-6xl font-black tracking-tight text-foreground leading-[1.1]">
-      Speaking & Writing
+      {messages.speaking}
     </h1>
     <p class="mt-4 text-base sm:text-lg lg:text-xl text-muted-foreground max-w-2xl leading-relaxed">
-      My public appearances, podcast recordings, workshops, and guest publications.
+      {messages.appearancesDescription}
     </p>
   </div>
 
@@ -72,11 +76,11 @@ const sortedYears = Object.keys(appearancesByYear).sort((a, b) => Number(b) - Nu
                           stroke-linejoin="round"
                           set:html={icon}
                         />
-                        {mediaType}
+                        {messages[mediaType]}
                       </span>
                       <span class="text-muted-foreground/40">•</span>
                       <span class="text-muted-foreground font-medium">
-                        {formatDate(item.data.date)}
+                        {formatDate(item.data.date, SITE.lang)}
                       </span>
                       {item.data.duration && (
                         <>
@@ -91,7 +95,7 @@ const sortedYears = Object.keys(appearancesByYear).sort((a, b) => Number(b) - Nu
                           <span class="text-muted-foreground/40">•</span>
                           <span
                             class="inline-flex items-center gap-1 hover:text-foreground transition-colors cursor-help"
-                            title={`Language: ${item.data.lang}`}
+                            title={messages.language(item.data.lang)}
                           >
                             <span class="text-base leading-none group-hover:scale-110 transition-all">
                               {getLangFlag(item.data.lang)}
@@ -131,7 +135,7 @@ const sortedYears = Object.keys(appearancesByYear).sort((a, b) => Number(b) - Nu
                     target="_blank"
                     rel="noopener noreferrer"
                     class="hidden sm:flex flex-shrink-0 h-10 w-10 items-center justify-center rounded-full border border-border text-muted-foreground hover:text-primary hover:border-primary hover:bg-secondary/50 transition-all"
-                    aria-label="View"
+                    aria-label={messages.view}
                   >
                     <svg
                       xmlns="http://www.w3.org/2000/svg"

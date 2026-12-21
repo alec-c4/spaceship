@@ -1,15 +1,19 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import { SITE } from '@/config';
+import { getMessages } from '@/lib/i18n';
+
+const messages = getMessages(SITE.lang);
 ---
 
-<Layout title="404: Page Not Found" description="The page you're looking for doesn't exist.">
+<Layout title={messages.notFoundTitle} description={messages.notFoundDescription}>
   <div class="flex flex-col items-center justify-center py-20 text-center">
     <span class="text-8xl sm:text-9xl font-black text-primary/10 select-none">404</span>
     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-foreground -mt-8 sm:-mt-12 mb-6">
-      Page not found
+      {messages.notFound}
     </h1>
     <p class="text-lg text-muted-foreground mb-10 max-w-md mx-auto">
-      The page you were looking for doesn't exist or has been moved. Let's get you back on track.
+      {messages.notFoundDescription}
     </p>
     <div class="flex flex-wrap items-center justify-center gap-4">
       <a
@@ -30,13 +34,13 @@ import Layout from '@/layouts/Layout.astro';
           <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"></path>
           <polyline points="9 22 9 12 15 12 15 22"></polyline>
         </svg>
-        Back to Home
+        {messages.backHome}
       </a>
       <a
         href="/posts"
         class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-secondary text-foreground font-bold hover:bg-accent transition-all no-underline"
       >
-        Read the Blog
+        {messages.readBlog}
       </a>
     </div>
   </div>

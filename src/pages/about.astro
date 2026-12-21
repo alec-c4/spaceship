@@ -1,12 +1,15 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import { getMessages } from '@/lib/i18n';
+
+const messages = getMessages(SITE.lang);
 import { SITE } from '@/config';
 import Breadcrumbs from '@/components/Breadcrumbs.svelte';
 import { render, getEntry } from 'astro:content';
 import { getBreadcrumbSchema } from '@/lib/schemas';
 
 const schema = getBreadcrumbSchema([
-  { name: 'About', url: new URL('/about', Astro.site).toString() },
+  { name: messages.about, url: new URL('/about', Astro.site).toString() },
 ]);
 import { Image } from 'astro:assets';
 import profilePhoto from '@/site-assets/profile_photo.png';
@@ -34,16 +37,15 @@ function getSocialIcon(name: string): string {
 
 const aboutPost = await getEntry('about', 'index');
 const { Content } = aboutPost ? await render(aboutPost) : { Content: null };
-const aboutTitle =
-  aboutPost?.data.title || `I'm ${SITE.author}, a software designer and entrepreneur.`;
+const aboutTitle = aboutPost?.data.title || messages.introduction(SITE.author);
 ---
 
 <Layout
-  title={`About | ${SITE.author}`}
-  description={`Learn more about ${SITE.author}, a developer and designer focused on building premium web experiences.`}
+  title={messages.aboutTitle(SITE.author)}
+  description={messages.aboutDescription(SITE.author)}
   schema={schema}
 >
-  <Breadcrumbs items={[{ name: 'About', href: '/about' }]} />
+  <Breadcrumbs lang={SITE.lang} items={[{ name: messages.about, href: '/about' }]} />
 
   <div class="flex flex-col lg:flex-row gap-8 lg:gap-10">
     <!-- Left Sidebar: Profile + Social -->
@@ -120,7 +122,7 @@ const aboutTitle =
         {aboutTitle}
       </h1>
       <article class="prose max-w-none text-muted-foreground">
-        {Content ? <Content /> : <p>Loading content...</p>}
+        {Content ? <Content /> : <p>{messages.loading}</p>}
       </article>
     </div>
   </div>
