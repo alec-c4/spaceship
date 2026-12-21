@@ -5,9 +5,11 @@
   const messages = $derived(getMessages(lang));
   import { theme } from '@/lib/theme.svelte';
   import { slide } from 'svelte/transition';
+  import { prefersReducedMotion } from 'svelte/motion';
   import { onMount } from 'svelte';
 
   let isOpen = $state(false);
+  let mounted = $state(false);
   let dropdownRef: HTMLDivElement;
 
   function toggleDropdown() {
@@ -36,6 +38,7 @@
   }
 
   onMount(() => {
+    mounted = true;
     document.addEventListener('click', handleClickOutside);
     return () => {
       document.removeEventListener('click', handleClickOutside);
@@ -45,6 +48,7 @@
 
 <div class="relative" bind:this={dropdownRef}>
   <button
+    disabled={!mounted}
     onclick={toggleDropdown}
     class="p-2 rounded-md hover:bg-accent transition-all opacity-70 hover:opacity-100 text-muted-foreground hover:text-primary"
     aria-label={messages.themeMenu}
@@ -102,7 +106,7 @@
 
   {#if isOpen}
     <div
-      transition:slide={{ duration: 200 }}
+      transition:slide={{ duration: prefersReducedMotion.current ? 0 : 200 }}
       class="absolute right-0 mt-2 w-36 rounded-md border bg-popover text-popover-foreground shadow-lg focus:outline-none z-50 overflow-hidden"
     >
       <div class="p-1">
