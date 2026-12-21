@@ -48,3 +48,23 @@ test('moves through results with arrow keys and follows the focused result with 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/posts\/second\/?$/);
 });
+
+test('reports a failed search index request and allows retrying', async ({ page }) => {
+  let requests = 0;
+  await page.route('**/api/search.json', (route) => {
+    requests += 1;
+    return requests === 1
+      ? route.fulfill({ status: 503, body: 'Unavailable' })
+      : route.fulfill({
+          json: [
+            { id: 'recovered', data: { title: 'Recovered post', description: 'Online again' } },
+          ],
+        });
+  });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Search', exact: true }).last().click();
+  await expect(page.getByRole('alert')).toHaveText('Search is unavailable. Please try again.');
+  await page.getByRole('button', { name: 'Try again' }).click();
+  await page.getByRole('searchbox').fill('Recovered');
+  await expect(page.getByRole('link', { name: 'Recovered post Online again' })).toBeVisible();
+});

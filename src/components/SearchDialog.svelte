@@ -17,6 +17,9 @@
 
   let posts = $state<Post[]>([]);
   let query = $state('');
+  let loading = $state(false);
+  let failed = $state(false);
+  const controller = new AbortController();
 
   let filteredPosts = $derived(
     query.length > 0
@@ -46,23 +49,40 @@
     results[next].focus();
   }
 
+  async function loadPosts() {
+    loading = true;
+    failed = false;
+    try {
+      const response = await fetch('/api/search.json', { signal: controller.signal });
+      if (!response.ok) throw new Error('SEARCH_INDEX_HTTP_ERROR');
+      const data = await response.json();
+      if (
+        !Array.isArray(data) ||
+        !data.every(
+          (post) =>
+            typeof post?.id === 'string' &&
+            typeof post?.data?.title === 'string' &&
+            typeof post?.data?.description === 'string'
+        )
+      )
+        throw new Error('SEARCH_INDEX_INVALID');
+      posts = data;
+    } catch {
+      if (!controller.signal.aborted) failed = true;
+    } finally {
+      loading = false;
+    }
+  }
+
   onMount(() => {
     const previousFocus = document.activeElement;
     dialog.showModal();
     searchInput?.focus();
 
-    (async () => {
-      try {
-        const res = await fetch('/api/search.json');
-        if (res.ok) {
-          posts = await res.json();
-        }
-      } catch (err) {
-        console.error('Failed to load search index:', err);
-      }
-    })();
+    loadPosts();
 
     return () => {
+      controller.abort();
       dialog.close();
       if (previousFocus instanceof HTMLElement && previousFocus.isConnected) previousFocus.focus();
     };
@@ -104,7 +124,20 @@
   </div>
 
   <div class="max-h-[60vh] sm:max-h-[400px] 3xl:max-h-[600px] overflow-y-auto p-2 sm:p-4">
-    {#if query.length === 0}
+    {#if loading}
+      <p role="status" class="p-8 text-center">{messages.loading}</p>
+    {:else if failed}
+      <div class="p-8 text-center">
+        <p role="alert">{messages.searchError}</p>
+        <button
+          type="button"
+          onclick={loadPosts}
+          class="mt-4 rounded-md border border-border px-4 py-2 focus-visible:outline-2 focus-visible:outline-ring"
+        >
+          {messages.retry}
+        </button>
+      </div>
+    {:else if query.length === 0}
       <div class="p-12 text-center">
         <p class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
           Start typing to search...
