@@ -68,3 +68,82 @@ test('reports a failed search index request and allows retrying', async ({ page 
   await page.getByRole('searchbox').fill('Recovered');
   await expect(page.getByRole('link', { name: 'Recovered post Online again' })).toBeVisible();
 });
+
+test('contains keyboard focus and supports pointer dismissal', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Search', exact: true }).last();
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Search', exact: true });
+  const cancel = dialog.getByRole('button', { name: 'Cancel' });
+  await expect(cancel).toBeVisible();
+  await page.keyboard.press('Shift+Tab');
+  await expect(cancel).toBeFocused();
+  await page.keyboard.press('Tab');
+  await expect(dialog.getByRole('searchbox')).toBeFocused();
+  await cancel.click();
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+  await trigger.click();
+  await page.mouse.click(1, 1);
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+});
+
+test('ignores surrounding whitespace and matches titles without case sensitivity', async ({
+  page,
+}) => {
+  await page.route('**/api/search.json', (route) =>
+    route.fulfill({
+      json: [{ id: 'match', data: { title: 'Astro post', description: 'A description' } }],
+    })
+  );
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Search', exact: true }).last().click();
+  const input = page.getByRole('searchbox');
+  await input.fill('   ');
+  await expect(page.getByText(/Start typing to search/)).toBeVisible();
+  await input.fill(' ASTRO ');
+  await expect(page.getByRole('link', { name: 'Astro post A description' })).toBeVisible();
+});
+
+test('selects the first matching result with Enter from the search field', async ({ page }) => {
+  await page.route('**/api/search.json', (route) =>
+    route.fulfill({ json: [{ id: 'selected', data: { title: 'Selected', description: 'Post' } }] })
+  );
+  await page.route('**/posts/selected', (route) =>
+    route.fulfill({ body: '<h1>Selected</h1>', contentType: 'text/html' })
+  );
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Search', exact: true }).last().click();
+  await page.getByRole('searchbox').fill('selected');
+  await expect(page.getByRole('link', { name: 'Selected Post' })).toBeVisible();
+  await page.keyboard.press('Enter');
+  await expect(page).toHaveURL(/\/posts\/selected\/?$/);
+});
+
+for (const body of ['{broken json', '{"wrong":"shape"}']) {
+  test(`reports an invalid search index: ${body}`, async ({ page }) => {
+    await page.route('**/api/search.json', (route) =>
+      route.fulfill({ body, contentType: 'application/json' })
+    );
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Search', exact: true }).last().click();
+    await expect(page.getByRole('alert')).toHaveText('Search is unavailable. Please try again.');
+  });
+}
+
+test('keeps composition keystrokes in the search field', async ({ page }) => {
+  await page.route('**/api/search.json', (route) =>
+    route.fulfill({
+      json: [{ id: 'composition', data: { title: 'Composition', description: 'Post' } }],
+    })
+  );
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Search', exact: true }).last().click();
+  const input = page.getByRole('searchbox');
+  await input.fill('composition');
+  await expect(page.getByRole('link', { name: 'Composition Post' })).toBeVisible();
+  await input.dispatchEvent('keydown', { key: 'Enter', isComposing: true });
+  await expect(input).toBeFocused();
+  await expect(page).toHaveURL('/');
+});

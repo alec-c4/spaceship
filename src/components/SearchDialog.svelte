@@ -17,16 +17,17 @@
 
   let posts = $state<Post[]>([]);
   let query = $state('');
+  const searchTerm = $derived(query.trim().toLowerCase());
   let loading = $state(false);
   let failed = $state(false);
   const controller = new AbortController();
 
   let filteredPosts = $derived(
-    query.length > 0
+    searchTerm.length > 0
       ? posts.filter(
           (post) =>
-            post.data.title.toLowerCase().includes(query.toLowerCase()) ||
-            post.data.description.toLowerCase().includes(query.toLowerCase())
+            post.data.title.toLowerCase().includes(searchTerm) ||
+            post.data.description.toLowerCase().includes(searchTerm)
         )
       : []
   );
@@ -34,6 +35,30 @@
   let searchInput = $state<HTMLInputElement>();
 
   function handleKeydown(event: KeyboardEvent) {
+    if (event.isComposing) return;
+    if (event.key === 'Tab') {
+      const controls = Array.from(
+        dialog.querySelectorAll<HTMLElement>('input, button, a[href]')
+      ).filter((element) => element.getClientRects().length && !element.matches(':disabled'));
+      const first = controls[0];
+      const last = controls.at(-1);
+      if (event.shiftKey && document.activeElement === first) {
+        event.preventDefault();
+        last?.focus();
+      } else if (!event.shiftKey && document.activeElement === last) {
+        event.preventDefault();
+        first?.focus();
+      }
+      return;
+    }
+    if (event.key === 'Enter' && event.target === searchInput) {
+      const first = dialog.querySelector<HTMLAnchorElement>('[data-search-result]');
+      if (first) {
+        event.preventDefault();
+        first.click();
+      }
+      return;
+    }
     if (!['ArrowDown', 'ArrowUp'].includes(event.key)) return;
     const results = Array.from(dialog.querySelectorAll<HTMLAnchorElement>('[data-search-result]'));
     if (!results.length) return;
@@ -94,6 +119,17 @@
   aria-label={messages.search}
   oncancel={() => uiState.closeSearch()}
   onkeydown={handleKeydown}
+  onclick={(event) => {
+    if (event.target !== dialog) return;
+    const rect = dialog.getBoundingClientRect();
+    if (
+      event.clientX < rect.left ||
+      event.clientX > rect.right ||
+      event.clientY < rect.top ||
+      event.clientY > rect.bottom
+    )
+      uiState.closeSearch();
+  }}
   class="fixed top-8 sm:top-24 mx-auto my-0 w-[calc(100%-2rem)] max-w-2xl p-0 bg-card text-card-foreground border border-border rounded-2xl shadow-2xl overflow-hidden backdrop:bg-black/40 backdrop:backdrop-blur-sm"
 >
   <div class="flex items-center gap-3 p-4 sm:p-6 border-b border-border bg-background/50">
@@ -112,14 +148,14 @@
       bind:value={query}
       type="search"
       aria-label={messages.search}
-      placeholder="Search post titles or descriptions..."
+      placeholder={messages.searchPlaceholder}
       class="flex-1 bg-transparent border-none outline-none text-base sm:text-lg text-foreground placeholder:text-muted-foreground/40 font-medium"
     />
     <button
       onclick={() => uiState.closeSearch()}
-      class="sm:hidden text-xs font-bold uppercase tracking-widest text-muted-foreground"
+      class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
     >
-      Cancel
+      {messages.cancel}
     </button>
   </div>
 
@@ -137,16 +173,16 @@
           {messages.retry}
         </button>
       </div>
-    {:else if query.length === 0}
+    {:else if searchTerm.length === 0}
       <div class="p-12 text-center">
-        <p class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Start typing to search...
+        <p role="status" class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
+          {messages.startSearching}
         </p>
       </div>
     {:else if filteredPosts.length === 0}
       <div class="p-12 text-center">
-        <p class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          No results found for "{query}"
+        <p role="status" class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
+          {messages.noResults(query.trim())}
         </p>
       </div>
     {:else}
@@ -183,7 +219,7 @@
           ⏎
         </kbd>
         <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-          to select
+          {messages.select}
         </span>
       </div>
       <div class="flex items-center gap-2">
@@ -193,7 +229,7 @@
           ↑↓
         </kbd>
         <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-          to navigate
+          {messages.navigate}
         </span>
       </div>
     </div>
@@ -204,7 +240,7 @@
         esc
       </kbd>
       <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
-        to close
+        {messages.close}
       </span>
     </div>
   </div>
