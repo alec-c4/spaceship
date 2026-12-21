@@ -25,7 +25,10 @@ export async function buildSite(t: TestContext, post: string, lang?: string) {
   const configPath = path.join(fixture, 'astro.config.mjs');
   await writeFile(
     configPath,
-    (await readFile(configPath, 'utf8')).replace('resolve: {', 'resolve: { preserveSymlinks: true,')
+    (await readFile(configPath, 'utf8'))
+      .replace('defineConfig({', "defineConfig({ cacheDir: './.cache/astro',")
+      .replace('vite: {', "vite: { cacheDir: './.cache/vite',")
+      .replace('resolve: {', 'resolve: { preserveSymlinks: true,')
   );
   if (lang) {
     const siteConfig = path.join(fixture, 'site/config.ts');

@@ -66,7 +66,9 @@ const schemas = [
       <div class="mb-8">
         <header class="flex flex-col gap-4">
           <div class="flex flex-wrap items-center gap-x-3 gap-y-2 text-xs text-muted-foreground font-bold uppercase tracking-widest">
-            <time datetime={post.data.pubDate.toISOString()}>{formatDate(post.data.pubDate)}</time>
+            <time datetime={post.data.pubDate.toISOString()}>
+              {formatDate(post.data.pubDate, post.data.lang)}
+            </time>
             {post.data.draft && (
               <>
                 <span class="hidden sm:inline text-border">•</span>

@@ -1,6 +1,8 @@
 <script lang="ts">
   import { uiState } from '@/lib/ui.svelte';
 
+  let { lang = 'en' }: { lang?: string } = $props();
+
   let SearchDialog = $state<any>(null);
 
   $effect(() => {
@@ -11,5 +13,5 @@
 </script>
 
 {#if uiState.isSearchOpen && SearchDialog}
-  <SearchDialog />
+  <SearchDialog {lang} />
 {/if}

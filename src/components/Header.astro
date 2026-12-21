@@ -1,5 +1,9 @@
 ---
 import { SITE } from '@/config';
+import { getMessages } from '@/lib/i18n';
+
+const lang = Astro.props.lang || SITE.lang;
+const messages = getMessages(lang);
 import ThemeToggle from '@/components/ThemeToggle.svelte';
 import Search from '@/components/Search.svelte';
 
@@ -9,10 +13,10 @@ interface NavLink {
 }
 
 const navLinks: NavLink[] = [
-  { name: 'Posts', href: '/posts' },
-  { name: 'Projects', href: '/projects' },
-  { name: 'Appearances', href: '/appearances' },
-  { name: 'About', href: '/about' },
+  { name: messages.posts, href: '/posts' },
+  { name: messages.projects, href: '/projects' },
+  { name: messages.appearances, href: '/appearances' },
+  { name: messages.about, href: '/about' },
 ];
 ---
 
@@ -25,8 +29,8 @@ const navLinks: NavLink[] = [
       {SITE.title}
     </a>
     <div class="flex items-center gap-2 lg:hidden">
-      <Search client:idle />
-      <ThemeToggle client:idle />
+      <Search client:idle {lang} />
+      <ThemeToggle client:idle {lang} />
     </div>
   </div>
 
@@ -43,8 +47,8 @@ const navLinks: NavLink[] = [
     </div>
     <div class="hidden lg:block h-4 w-px bg-border"></div>
     <div class="hidden lg:flex items-center gap-4">
-      <Search client:idle />
-      <ThemeToggle client:idle />
+      <Search client:idle {lang} />
+      <ThemeToggle client:idle {lang} />
     </div>
   </nav>
 </header>

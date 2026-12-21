@@ -1,5 +1,8 @@
 ---
 import { SITE } from '@/config';
+import { getMessages } from '@/lib/i18n';
+
+const messages = getMessages(Astro.props.lang || SITE.lang);
 ---
 
 <footer class="py-12 mt-24 sm:mt-32 lg:mt-48 border-t border-border">
@@ -15,7 +18,7 @@ import { SITE } from '@/config';
           href={url}
           target="_blank"
           rel="noopener noreferrer"
-          aria-label={`Visit our ${name} page`}
+          aria-label={messages.visitProfile(name)}
           class="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-all no-underline"
         >
           {name}

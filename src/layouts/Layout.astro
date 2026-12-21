@@ -157,12 +157,12 @@ const gaScript = `
       </noscript>
     )}
     <div class="max-w-5xl 3xl:max-w-7xl mx-auto container-padding">
-      <Header />
+      <Header lang={pageLang} />
       <main class="py-12 sm:py-16 lg:py-24">
         <slot />
       </main>
-      <Footer />
-      <SearchModal client:idle />
+      <Footer lang={pageLang} />
+      <SearchModal client:idle lang={pageLang} />
     </div>
   </body>
 </html>
