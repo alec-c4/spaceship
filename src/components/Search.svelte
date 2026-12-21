@@ -2,6 +2,8 @@
   import { onMount } from 'svelte';
   import { uiState } from '@/lib/ui.svelte';
 
+  let mounted = $state(false);
+
   function handleKeydown(e: KeyboardEvent) {
     if ((e.metaKey || e.ctrlKey) && e.key === 'k') {
       e.preventDefault();
@@ -10,12 +12,14 @@
   }
 
   onMount(() => {
+    mounted = true;
     window.addEventListener('keydown', handleKeydown);
     return () => window.removeEventListener('keydown', handleKeydown);
   });
 </script>
 
 <button
+  disabled={!mounted}
   onclick={() => uiState.openSearch()}
   class="group flex items-center gap-2 px-3 py-2 rounded-md bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-foreground transition-all duration-200 border border-transparent hover:border-border/50"
   aria-label="Search"

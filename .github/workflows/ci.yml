@@ -38,5 +38,11 @@ jobs:
       - name: Type Check
         run: pnpm check
 
+      - name: Install test browser
+        run: pnpm exec playwright install --with-deps chromium
+
+      - name: Browser tests
+        run: pnpm test:e2e
+
       - name: Build
         run: pnpm build
