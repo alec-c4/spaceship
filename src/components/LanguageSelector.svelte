@@ -1,14 +1,17 @@
 <script lang="ts">
+  import { getMessages } from '@/lib/i18n';
   import { getLangFlag } from '@/lib/utils/lang';
 
-  let { translations }: { translations: Record<string, string> } = $props();
+  let { translations, lang = 'en' }: { translations: Record<string, string>; lang?: string } =
+    $props();
+  const messages = $derived(getMessages(lang));
 </script>
 
 <div
   class="flex flex-wrap items-center gap-2 mb-6 p-3 bg-secondary/30 rounded-lg border border-border/50"
 >
   <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground mr-1">
-    Available in:
+    {messages.availableIn}
   </span>
   {#each Object.entries(translations) as [lang, slug] (lang)}
     <a

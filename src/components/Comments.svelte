@@ -1,4 +1,8 @@
 <script lang="ts">
+  import { getMessages } from '@/lib/i18n';
+
+  let { lang = 'en' }: { lang?: string } = $props();
+  const messages = $derived(getMessages(lang));
   import { onMount } from 'svelte';
   import { SITE } from '@/config';
   import { theme } from '@/lib/theme.svelte';
@@ -86,7 +90,7 @@
 
 {#if config.enabled}
   <section class="mt-16 pt-12 border-t border-border">
-    <h2 class="text-2xl font-bold text-foreground mb-6">Comments</h2>
+    <h2 class="text-2xl font-bold text-foreground mb-6">{messages.comments}</h2>
     <div bind:this={giscusContainer} class="giscus"></div>
   </section>
 {/if}

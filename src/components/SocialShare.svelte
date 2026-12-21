@@ -1,10 +1,13 @@
 <script lang="ts">
+  import { getMessages } from '@/lib/i18n';
   interface Props {
+    lang?: string;
     title: string;
     urlPath: string;
   }
 
-  let { title, urlPath }: Props = $props();
+  let { title, urlPath, lang = 'en' }: Props = $props();
+  const messages = $derived(getMessages(lang));
   let copied = $state(false);
 
   const getFullUrl = () => {
@@ -47,7 +50,7 @@
 
 <div class="flex flex-col gap-4 py-8 border-t border-border/50">
   <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-    Share this post
+    {messages.sharePost}
   </h3>
 
   <div class="flex items-center gap-2">
@@ -57,7 +60,7 @@
         target="_blank"
         rel="noopener noreferrer"
         class="p-2.5 rounded-xl border border-border hover:bg-accent text-muted-foreground hover:text-primary transition-all duration-300"
-        aria-label={`Share on ${platform.name}`}
+        aria-label={messages.shareOn(platform.name)}
       >
         <svg
           xmlns="http://www.w3.org/2000/svg"
@@ -78,7 +81,7 @@
     <button
       onclick={copyToClipboard}
       class="flex items-center gap-2 px-4 py-2.5 rounded-xl border border-border hover:bg-accent text-muted-foreground hover:text-primary transition-all duration-300"
-      aria-label="Copy link"
+      aria-label={messages.copyLink}
     >
       <svg
         xmlns="http://www.w3.org/2000/svg"
@@ -95,7 +98,7 @@
         <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
       </svg>
       <span class="text-xs font-bold uppercase tracking-widest">
-        {copied ? 'Copied!' : 'Copy Link'}
+        {copied ? messages.copied : messages.copyLink}
       </span>
     </button>
   </div>

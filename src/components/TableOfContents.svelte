@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getMessages } from '@/lib/i18n';
   import { onMount } from 'svelte';
 
   interface Heading {
@@ -8,10 +9,12 @@
   }
 
   interface Props {
+    lang?: string;
     headings: Heading[];
   }
 
-  let { headings }: Props = $props();
+  let { headings, lang = 'en' }: Props = $props();
+  const messages = $derived(getMessages(lang));
   let activeId = $state('');
 
   onMount(() => {
@@ -57,7 +60,7 @@
     class="sticky top-32 lg:top-40 max-h-[calc(100vh-160px)] overflow-y-auto pl-2 pr-4 scrollbar-hide"
   >
     <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground mb-6 opacity-80">
-      On this page
+      {messages.onThisPage}
     </h2>
     <div class="flex flex-col gap-3 relative">
       <!-- Background Vertical Line -->

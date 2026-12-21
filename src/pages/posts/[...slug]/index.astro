@@ -1,5 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import { getMessages } from '@/lib/i18n';
 import { render, type CollectionEntry } from 'astro:content';
 import { formatDate } from '@/lib/utils/date';
 import TableOfContents from '@/components/TableOfContents.svelte';
@@ -24,6 +25,7 @@ export async function getStaticPaths() {
 type Props = CollectionEntry<'posts'>;
 
 const post = Astro.props as Props;
+const messages = getMessages(post.data.lang);
 const { Content, headings } = await render(post);
 
 const effectiveSlug = getPostSlug(post);
@@ -39,7 +41,7 @@ const schemas = [
     tags: post.data.tags,
   }),
   getBreadcrumbSchema([
-    { name: 'Blog', url: new URL('/posts', Astro.site).toString() },
+    { name: messages.blog, url: new URL('/posts', Astro.site).toString() },
     { name: post.data.title, url: new URL(Astro.url.pathname, Astro.site).toString() },
   ]),
 ];
@@ -54,8 +56,9 @@ const schemas = [
   schema={schemas}
 >
   <Breadcrumbs
+    lang={post.data.lang}
     items={[
-      { name: 'Blog', href: '/posts' },
+      { name: messages.blog, href: '/posts' },
       { name: post.data.title, href: '#' },
     ]}
   />
@@ -85,7 +88,7 @@ const schemas = [
                       clip-rule="evenodd"
                     />
                   </svg>
-                  Draft
+                  {messages.draft}
                 </div>
               </>
             )}
@@ -111,11 +114,19 @@ const schemas = [
         </header>
 
         {post.data.series && (
-          <SeriesNavigation seriesId={post.data.series.id} currentPostId={post.id} />
+          <SeriesNavigation
+            lang={post.data.lang}
+            seriesId={post.data.series.id}
+            currentPostId={post.id}
+          />
         )}
 
         {post.data.translatedPosts && (
-          <LanguageSelector client:load translations={post.data.translatedPosts} />
+          <LanguageSelector
+            client:load
+            lang={post.data.lang}
+            translations={post.data.translatedPosts}
+          />
         )}
       </div>
 
@@ -125,14 +136,19 @@ const schemas = [
 
       {post.data.showCTA !== false && <CTABlock />}
 
-      <SocialShare client:load title={post.data.title} urlPath={Astro.url.pathname} />
+      <SocialShare
+        client:load
+        lang={post.data.lang}
+        title={post.data.title}
+        urlPath={Astro.url.pathname}
+      />
 
-      {post.data.showComments !== false && <Comments client:load />}
+      {post.data.showComments !== false && <Comments client:load lang={post.data.lang} />}
     </div>
 
     <!-- Sidebar (TOC) -->
     <div class="hidden lg:block w-64 flex-shrink-0">
-      <TableOfContents client:load {headings} />
+      <TableOfContents client:load lang={post.data.lang} {headings} />
     </div>
   </div>
 </Layout>

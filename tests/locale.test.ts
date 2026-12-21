@@ -26,3 +26,14 @@ test('uses the post language for navigation and metadata on an English site', as
   assert.match(html, />\s*Статьи\s*</);
   assert.match(html, /1 янв\. 2020 г\./);
 });
+
+test('uses the post language for article controls', async (t) => {
+  const fixture = await buildSite(t, post, 'en');
+  const html = await readFile(
+    path.join(fixture, 'dist/posts/canonical-regression/index.html'),
+    'utf8'
+  );
+  for (const text of ['Поделиться статьёй', 'На этой странице', 'Главная', 'Скопировать ссылку']) {
+    assert.ok(html.includes(text), `Missing translated article control: ${text}`);
+  }
+});

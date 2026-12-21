@@ -1,12 +1,15 @@
 ---
+import { getMessages } from '@/lib/i18n';
 import { getPublishedPosts, getPostSlug } from '@/lib/utils/posts';
 
 interface Props {
+  lang?: string;
   seriesId: string;
   currentPostId: string;
 }
 
-const { seriesId, currentPostId } = Astro.props;
+const { seriesId, currentPostId, lang = 'en' } = Astro.props;
+const messages = getMessages(lang);
 
 const allPosts = await getPublishedPosts();
 const seriesPosts = allPosts
@@ -33,7 +36,7 @@ if (seriesPosts.length <= 1) {
     >
       <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H20v20H6.5a2.5 2.5 0 0 1 0-5H20"></path>
     </svg>
-    Series
+    {messages.series}
   </div>
 
   <ul class="space-y-3">
