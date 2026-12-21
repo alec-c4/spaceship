@@ -31,9 +31,9 @@
       <h2 class="text-base sm:text-lg font-black tracking-tight leading-tight">
         <a href={`/posts/${slug}`} class="transition-colors no-underline">
           <span class="absolute -inset-x-0 -inset-y-0 z-20"></span>
-          <span class="relative z-10 text-foreground group-hover:text-primary transition-colors"
-            >{post.data.title}</span
-          >
+          <span class="relative z-10 text-foreground group-hover:text-primary transition-colors">
+            {post.data.title}
+          </span>
         </a>
       </h2>
       <time

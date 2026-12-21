@@ -133,30 +133,33 @@
         <div class="flex items-center gap-2">
           <kbd
             class="px-1.5 py-0.5 text-xs font-bold bg-background border border-border rounded shadow-sm"
-            >⏎</kbd
           >
-          <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-            >to select</span
-          >
+            ⏎
+          </kbd>
+          <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            to select
+          </span>
         </div>
         <div class="flex items-center gap-2">
           <kbd
             class="px-1.5 py-0.5 text-xs font-bold bg-background border border-border rounded shadow-sm"
-            >↑↓</kbd
           >
-          <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-            >to navigate</span
-          >
+            ↑↓
+          </kbd>
+          <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+            to navigate
+          </span>
         </div>
       </div>
       <div class="flex items-center gap-2">
         <kbd
           class="px-1.5 py-0.5 text-xs font-bold bg-background border border-border rounded shadow-sm"
-          >esc</kbd
         >
-        <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
-          >to close</span
-        >
+          esc
+        </kbd>
+        <span class="text-xs font-bold uppercase tracking-widest text-muted-foreground">
+          to close
+        </span>
       </div>
     </div>
   </div>

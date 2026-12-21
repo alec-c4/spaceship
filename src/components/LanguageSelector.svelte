@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getLangFlag } from '@/lib/utils/lang';
 
-  export let translations: Record<string, string>;
+  let { translations }: { translations: Record<string, string> } = $props();
 </script>
 
 <div

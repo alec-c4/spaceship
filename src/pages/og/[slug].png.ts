@@ -1,6 +1,7 @@
 import type { APIRoute } from 'astro';
 import type { CollectionEntry } from 'astro:content';
 import satori from 'satori';
+import { loadOgFonts } from '@/lib/og-fonts';
 import { html } from 'satori-html';
 import { Resvg } from '@resvg/resvg-js';
 import { SITE } from '@/config';
@@ -17,18 +18,7 @@ export async function getStaticPaths() {
 export const GET: APIRoute = async ({ props }) => {
   const { post } = props;
 
-  // Inter Bold subsets; each needs its own family name, or satori keeps only the first one
-  const subsets = ['latin', 'cyrillic'];
-  const fonts = await Promise.all(
-    subsets.map(async (subset) => ({
-      name: `Inter ${subset}`,
-      data: await fetch(
-        `https://cdn.jsdelivr.net/fontsource/fonts/inter@5.0.19/${subset}-700-normal.woff`
-      ).then((res) => res.arrayBuffer()),
-      weight: 700 as const,
-      style: 'normal' as const,
-    }))
-  );
+  const fonts = await loadOgFonts();
   const fontFamily = fonts.map((font) => `'${font.name}'`).join(', ');
 
   const markup = html`

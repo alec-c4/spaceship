@@ -22,8 +22,9 @@
         >
           Hello, <span
             class="text-primary font-black underline underline-offset-4 decoration-2 decoration-primary/40"
-            >{name}</span
-          >! 👋
+          >
+            {name}
+          </span>! 👋
         </p>
       {/if}
     </div>

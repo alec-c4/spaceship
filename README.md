@@ -1,6 +1,6 @@
 # Spaceship 🚀
 
-**Spaceship** is a high-performance, premium blog and portfolio template built with **Astro 5**, **Svelte 5 Runes**, and **Tailwind CSS 4**. It is designed for developers and designers who want a modern, ultra-fast, and SEO-optimized web experience.
+**Spaceship** is a high-performance, premium blog and portfolio template built with **Astro 7.5**, **Svelte 5 Runes**, and **Tailwind CSS 4**. It is designed for developers and designers who want a modern, ultra-fast, and SEO-optimized web experience.
 
 ## ✨ Features
 
@@ -39,7 +39,7 @@
 
 ## 🛠️ Tech Stack
 
-- **Framework**: [Astro 5](https://astro.build/)
+- **Framework**: [Astro 7.5](https://astro.build/)
 - **UI Components**: [Svelte 5](https://svelte.dev/)
 - **Styling**: [Tailwind CSS 4](https://tailwindcss.com/)
 - **Content**: Markdown & MDX
@@ -50,8 +50,8 @@
 
 ### Prerequisites
 
-- [Node.js](https://nodejs.org/) (LTS recommended)
-- [pnpm](https://pnpm.io/) (This project is configured for pnpm)
+- [Node.js](https://nodejs.org/) 22.23.4 or newer (Node 26 LTS recommended)
+- [pnpm](https://pnpm.io/) 12.30.1 (pinned in `package.json`)
 
 ### Installation
 

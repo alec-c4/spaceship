@@ -1,5 +1,6 @@
 <script lang="ts">
   import { onMount } from 'svelte';
+  import { getMermaidConfig } from '@/lib/mermaid-config';
 
   interface Props {
     chart: string;
@@ -16,90 +17,7 @@
     const mermaid = mermaidModule.default;
     const isDark = document.documentElement.classList.contains('dark');
 
-    mermaid.initialize({
-      startOnLoad: false,
-      theme: isDark ? 'base' : 'default',
-      securityLevel: 'loose',
-      fontFamily: 'Outfit, sans-serif',
-      themeVariables: isDark
-        ? {
-            primaryColor: '#c4b5fd',
-            primaryTextColor: '#18181b',
-            primaryBorderColor: '#a78bfa',
-            lineColor: '#D1D5DC',
-            secondaryColor: '#c4b5fd',
-            tertiaryColor: '#c4b5fd',
-            mainBkg: '#c4b5fd',
-            nodeBorder: '#a78bfa',
-            titleColor: '#18181b',
-            edgeLabelBackground: 'transparent',
-          }
-        : {
-            lineColor: '#94a3b8',
-            edgeLabelBackground: '#ffffff',
-          },
-      themeCSS: `
-        .node rect, .node circle, .node polygon, .node path { stroke-width: 1px; }
-
-        /* 1. Artifact Fix: Hide ONLY the specific phantom labels */
-        g.edgeLabel g.label[data-id="L_D_F_0"],
-        g.edgeLabel g.label[data-id="L_D_G_0"] {
-          display: none !important;
-        }
-
-        /* 2. Edge Label Styling - transparent background for dark theme */
-        .edgeLabel .labelBkg {
-          fill: ${isDark ? 'transparent' : '#ffffff'} !important;
-          opacity: 1 !important;
-        }
-
-        .edgeLabel rect {
-          fill: ${isDark ? 'transparent' : '#ffffff'} !important;
-          stroke: none !important;
-        }
-
-        /* Handle ALL edge label elements (foreignObject content) */
-        .edgeLabel foreignObject,
-        .edgeLabel foreignObject * {
-          background: ${isDark ? 'transparent' : '#ffffff'} !important;
-          background-color: ${isDark ? 'transparent' : '#ffffff'} !important;
-        }
-
-        .edgeLabel .nodeLabel,
-        .edgeLabel span,
-        .edgeLabel p,
-        .edgeLabel div {
-          background: ${isDark ? 'transparent' : '#ffffff'} !important;
-          background-color: ${isDark ? 'transparent' : '#ffffff'} !important;
-          color: ${isDark ? '#EAEDF3' : '#18181b'} !important;
-          border: none !important;
-          box-shadow: none !important;
-        }
-
-        /* 3. Node text - dark text on light backgrounds */
-        .node .label,
-        .node .label *,
-        .node .nodeLabel,
-        .node foreignObject *,
-        .node text {
-          fill: #18181b !important;
-          color: #18181b !important;
-        }
-
-        /* 4. Connection Fix: Ensure paths are visible */
-        .edgePath .path {
-          stroke: ${isDark ? '#D1D5DC' : '#94a3b8'} !important;
-          stroke-width: 1.5px !important;
-          opacity: 1 !important;
-        }
-
-        #L_D_F_0, [id*="L_D_F"] {
-          stroke: ${isDark ? '#D1D5DC' : '#94a3b8'} !important;
-          stroke-width: 2px !important;
-          display: block !important;
-        }
-      `,
-    });
+    mermaid.initialize(getMermaidConfig(isDark));
 
     try {
       const { svg } = await mermaid.render('mermaid-' + Math.random().toString(36).slice(2), chart);
