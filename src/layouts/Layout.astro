@@ -17,11 +17,13 @@ interface Props {
   title?: string;
   description?: string;
   ogImage?: string;
+  canonicalURL?: string;
   lang?: string;
   schema?: Record<string, unknown> | Record<string, unknown>[];
 }
 
-const { title, description, ogImage, lang, schema } = Astro.props;
+const { title, description, ogImage, canonicalURL, lang, schema } = Astro.props;
+const canonical = new URL(canonicalURL || Astro.url.pathname, Astro.site);
 const pageLang = lang || SITE.lang;
 const pageTitle = title ? `${title} | ${SITE.title}` : SITE.title;
 const pageDescription = description || SITE.desc;
@@ -77,7 +79,7 @@ const gaScript = `
     <meta name="description" content={pageDescription} />
 
     <!-- SEO -->
-    <link rel="canonical" href={new URL(Astro.url.pathname, Astro.site)} />
+    <link rel="canonical" href={canonical} />
     <meta name="robots" content="index, follow" />
     <meta name="author" content={SITE.author} />
     <meta name="theme-color" content="#09090b" />
@@ -126,7 +128,7 @@ const gaScript = `
     <meta property="og:description" content={pageDescription} />
     <meta property="og:image" content={pageOgImage} />
     <meta property="og:type" content="website" />
-    <meta property="og:url" content={new URL(Astro.url.pathname, Astro.site)} />
+    <meta property="og:url" content={canonical} />
 
     <!-- Twitter Card -->
     <meta name="twitter:card" content="summary_large_image" />
