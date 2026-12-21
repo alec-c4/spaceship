@@ -1,6 +1,8 @@
 ---
 import type { GetStaticPaths } from 'astro';
 import Layout from '@/layouts/Layout.astro';
+import { SITE } from '@/config';
+import { getMessages } from '@/lib/i18n';
 import PostCard from '@/components/PostCard.svelte';
 import Breadcrumbs from '@/components/Breadcrumbs.svelte';
 import { getBreadcrumbSchema } from '@/lib/schemas';
@@ -25,36 +27,38 @@ export const getStaticPaths = (async () => {
 
 const { tag, posts } = Astro.props;
 
+const messages = getMessages(SITE.lang);
 const schema = getBreadcrumbSchema([
-  { name: 'Blog', url: new URL('/posts', Astro.site).toString() },
+  { name: messages.blog, url: new URL('/posts', Astro.site).toString() },
   { name: tag, url: new URL(Astro.url.pathname, Astro.site).toString() },
 ]);
 ---
 
-<Layout
-  title={`Posts tagged with "${tag}"`}
-  description={`Blog posts tagged with ${tag}`}
-  schema={schema}
->
+<Layout title={messages.tagged(tag)} description={messages.taggedDescription(tag)} schema={schema}>
   <Breadcrumbs
+    lang={SITE.lang}
     items={[
-      { name: 'Blog', href: '/posts' },
+      { name: messages.blog, href: '/posts' },
       { name: `#${tag}`, href: '#' },
     ]}
   />
 
   <div class="mb-10 sm:mb-12">
     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-foreground leading-[1.1]">
-      Topic: <span class="text-primary">#{tag}</span>
+      {messages.topic} <span class="text-primary">#{tag}</span>
     </h1>
     <p class="mt-3 text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
-      {`A collection of ${posts.length} ${posts.length === 1 ? 'post' : 'posts'} about ${tag}.`}
+      {messages.tagCollection(posts.length, tag)}
     </p>
   </div>
 
   <div class="flex flex-col gap-3 sm:gap-4">
     {posts.map((post) => (
-      <PostCard post={post} slug={getPostSlug(post)} readTime={getReadTime(post.body || '')} />
+      <PostCard
+        post={post}
+        slug={getPostSlug(post)}
+        readTime={getReadTime(post.body || '', post.data.lang)}
+      />
     ))}
   </div>
 </Layout>

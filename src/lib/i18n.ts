@@ -37,6 +37,11 @@ const en = {
   latestWriting: 'Latest writing',
   allPosts: 'See all posts',
   writingArchive: 'Writing archive',
+  writing: 'Writing',
+  popularTopics: 'Popular topics',
+  topic: 'Topic:',
+  tagCollection: (count: number, tag: string) =>
+    `A collection of ${new Intl.NumberFormat('en').format(count)} ${new Intl.PluralRules('en').select(count) === 'one' ? 'post' : 'posts'} about ${tag}.`,
   allProjects: 'All projects',
   visitSite: 'Visit site',
   viewDetails: 'View details',
@@ -113,6 +118,18 @@ const ru: typeof en = {
   latestWriting: 'Последние статьи',
   allPosts: 'Все статьи',
   writingArchive: 'Архив статей',
+  writing: 'Статьи',
+  popularTopics: 'Популярные темы',
+  topic: 'Тема:',
+  tagCollection: (count, tag) => {
+    const forms: Record<string, string> = {
+      one: 'статья',
+      few: 'статьи',
+      many: 'статей',
+      other: 'статьи',
+    };
+    return `По тегу «${tag}»: ${new Intl.NumberFormat('ru').format(count)} ${forms[new Intl.PluralRules('ru').select(count)]}.`;
+  },
   allProjects: 'Все проекты',
   visitSite: 'Открыть сайт',
   viewDetails: 'Подробнее',

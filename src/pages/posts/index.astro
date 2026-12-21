@@ -1,5 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import { getLocale, getMessages } from '@/lib/i18n';
 import PostCard from '@/components/PostCard.svelte';
 import Breadcrumbs from '@/components/Breadcrumbs.svelte';
 import { getReadTime } from '@/lib/utils/readTime';
@@ -7,8 +8,9 @@ import { getPublishedPosts, getPostSlug } from '@/lib/utils/posts';
 import { SITE } from '@/config';
 import { getBreadcrumbSchema } from '@/lib/schemas';
 
+const messages = getMessages(SITE.lang);
 const schema = getBreadcrumbSchema([
-  { name: 'Blog', url: new URL('/posts', Astro.site).toString() },
+  { name: messages.blog, url: new URL('/posts', Astro.site).toString() },
 ]);
 
 const posts = (await getPublishedPosts()).sort(
@@ -45,12 +47,12 @@ const sortedTags = Object.entries(tagCounts)
   .slice(0, 20); // Top 20 tags
 ---
 
-<Layout title="Blog" description={SITE.blogDescription} schema={schema}>
-  <Breadcrumbs items={[{ name: 'Blog', href: '/posts' }]} />
+<Layout title={messages.blog} description={SITE.blogDescription} schema={schema}>
+  <Breadcrumbs lang={SITE.lang} items={[{ name: messages.blog, href: '/posts' }]} />
 
   <div class="mb-10 sm:mb-12">
     <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-foreground leading-[1.1]">
-      Writing
+      {messages.writing}
     </h1>
     <p class="mt-3 text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
       {SITE.blogDescription}
@@ -71,7 +73,11 @@ const sortedTags = Object.entries(tagCounts)
             </div>
             <div class="flex flex-col gap-3 sm:gap-4">
               {groupedPosts[year].map((post) => (
-                <PostCard {post} slug={getPostSlug(post)} readTime={getReadTime(post.body || '')} />
+                <PostCard
+                  {post}
+                  slug={getPostSlug(post)}
+                  readTime={getReadTime(post.body || '', post.data.lang)}
+                />
               ))}
             </div>
           </section>
@@ -85,7 +91,7 @@ const sortedTags = Object.entries(tagCounts)
         <!-- Tags Cloud -->
         <div class="p-5 rounded-xl bg-secondary/30 border border-border/50">
           <h3 class="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
-            Popular Topics
+            {messages.popularTopics}
           </h3>
           <div class="flex flex-wrap gap-2">
             {sortedTags.map(([tag, count]) => (
@@ -96,7 +102,9 @@ const sortedTags = Object.entries(tagCounts)
                 <span class="text-foreground group-hover:text-primary transition-colors">
                   {tag}
                 </span>
-                <span class="text-muted-foreground text-xs">({count})</span>
+                <span class="text-muted-foreground text-xs">
+                  ({new Intl.NumberFormat(getLocale(SITE.lang)).format(count)})
+                </span>
               </a>
             ))}
           </div>

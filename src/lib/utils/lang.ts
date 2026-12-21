@@ -5,8 +5,8 @@ export const langToFlag: Record<string, string> = {
   uk: '🇺🇦',
   ua: '🇺🇦',
   pl: '🇵🇱',
-  be: '��',
-  kk: '��',
+  be: '🇧🇾',
+  kk: '🇰🇿',
 
   // European
   de: '🇩🇪',
@@ -24,9 +24,9 @@ export const langToFlag: Record<string, string> = {
   hu: '🇭🇺',
   ro: '🇷🇴',
   bg: '🇧🇬',
-  sr: '�🇸',
+  sr: '🇷🇸',
   sk: '🇸🇰',
-  hr: '🇭�',
+  hr: '🇭🇷',
 
   // Asian
   zh: '🇨🇳',
@@ -36,14 +36,14 @@ export const langToFlag: Record<string, string> = {
   tr: '🇹🇷',
   vi: '🇻🇳',
   th: '🇹🇭',
-  id: '🇮�',
+  id: '🇮🇩',
 
   // Middle East
   ar: '🇸🇦',
   he: '🇮🇱',
-  fa: '🇮�🇷',
+  fa: '🇮🇷',
 };
 
 export function getLangFlag(lang: string = 'en') {
-  return langToFlag[lang.toLowerCase()] || '🌐';
+  return langToFlag[lang.toLowerCase().split('-')[0]] || '🌐';
 }

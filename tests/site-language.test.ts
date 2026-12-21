@@ -22,3 +22,26 @@ lang: ru
     assert.ok(html.includes(text), `Missing translated homepage text: ${text}`);
   }
 });
+
+test('uses SITE.lang for archives and tag summaries', async (t) => {
+  const fixture = await buildSite(
+    t,
+    `---
+title: Статья
+description: Описание
+pubDate: 2020-01-01
+lang: ru
+tags: [locale-regression-topic]
+---
+Текст.
+`,
+    'ru'
+  );
+  const archive = await readFile(path.join(fixture, 'dist/posts/index.html'), 'utf8');
+  assert.ok(archive.includes('Популярные темы'));
+  const tag = await readFile(
+    path.join(fixture, 'dist/posts/tag/locale-regression-topic/index.html'),
+    'utf8'
+  );
+  assert.ok(tag.includes('По тегу «locale-regression-topic»: 1 статья.'));
+});
