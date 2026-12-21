@@ -1,5 +1,6 @@
 ---
 import Layout from '@/layouts/Layout.astro';
+import { getMessages } from '@/lib/i18n';
 import { getCollection } from 'astro:content';
 import PostCard from '@/components/PostCard.svelte';
 import { getReadTime } from '@/lib/utils/readTime';
@@ -11,6 +12,8 @@ import { getLangFlag } from '@/lib/utils/lang';
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { parseMarkdown } from '@/lib/simple-markdown';
+
+const messages = getMessages(SITE.lang);
 
 const posts = (await getPublishedPosts()).sort(
   (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
@@ -28,7 +31,7 @@ const appearances = (await getCollection('appearances'))
   .slice(0, 3);
 ---
 
-<Layout title="Welcome">
+<Layout title={messages.welcome}>
   <!-- 1. Hero Section -->
   <section class="flex flex-col-reverse md:flex-row items-center gap-8 sm:gap-12 lg:gap-16 mb-24 lg:mb-32">
     <div class="flex-1 text-center md:text-left">
@@ -40,7 +43,7 @@ const appearances = (await getCollection('appearances'))
             const markdown = readFileSync(fullPath, 'utf-8');
             return parseMarkdown(markdown.replace('{author}', SITE.author));
           } catch {
-            return `<h1>I'm ${SITE.author}, developer and designer.</h1><p>${SITE.homeHeroDescription}</p>`;
+            return `<h1>${messages.introduction(SITE.author)}</h1><p>${SITE.homeHeroDescription}</p>`;
           }
         })()}
       />
@@ -48,7 +51,7 @@ const appearances = (await getCollection('appearances'))
         {Object.entries(SITE.social).map(([platform, link]) => (
           <a
             href={link}
-            aria-label={`Visit our ${platform} profile`}
+            aria-label={messages.visitProfile(platform)}
             class="text-xs font-bold uppercase tracking-widest text-muted-foreground hover:text-primary transition-all no-underline"
           >
             {platform}
@@ -75,19 +78,23 @@ const appearances = (await getCollection('appearances'))
       <section>
         <div class="flex items-baseline justify-between mb-8 sm:mb-12">
           <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            Featured
+            {messages.featured}
           </h2>
           <div class="h-px flex-1 mx-4 sm:mx-8 bg-border opacity-70" />
           <a
             href="/posts"
             class="px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-widest hover:bg-accent hover:text-primary transition-all no-underline"
           >
-            See all posts
+            {messages.allPosts}
           </a>
         </div>
         <div class="grid gap-3 sm:gap-4">
           {featuredPosts.map((post) => (
-            <PostCard {post} slug={getPostSlug(post)} readTime={getReadTime(post.body || '')} />
+            <PostCard
+              {post}
+              slug={getPostSlug(post)}
+              readTime={getReadTime(post.body || '', post.data.lang)}
+            />
           ))}
         </div>
       </section>
@@ -97,19 +104,23 @@ const appearances = (await getCollection('appearances'))
     <section>
       <div class="flex items-baseline justify-between mb-8 sm:mb-12">
         <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Latest Writing
+          {messages.latestWriting}
         </h2>
         <div class="h-px flex-1 mx-4 sm:mx-8 bg-border opacity-70"></div>
         <a
           href="/posts"
           class="px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-widest hover:bg-accent hover:text-primary transition-all no-underline"
         >
-          Writing Archive
+          {messages.writingArchive}
         </a>
       </div>
       <div class="grid gap-3 sm:gap-4">
         {latestPosts.map((post) => (
-          <PostCard {post} slug={getPostSlug(post)} readTime={getReadTime(post.body || '')} />
+          <PostCard
+            {post}
+            slug={getPostSlug(post)}
+            readTime={getReadTime(post.body || '', post.data.lang)}
+          />
         ))}
       </div>
     </section>
@@ -119,15 +130,15 @@ const appearances = (await getCollection('appearances'))
       <section>
         <div class="flex items-baseline justify-between mb-8 sm:mb-12">
           <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-            Projects
+            {messages.projects}
           </h2>
           <div class="h-px flex-1 mx-4 sm:mx-8 bg-border opacity-70" />
           <a
             href="/projects"
-            aria-label="View all projects"
+            aria-label={messages.allProjects}
             class="px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-widest hover:bg-accent hover:text-primary transition-all no-underline"
           >
-            All Projects
+            {messages.allProjects}
           </a>
         </div>
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 lg:gap-6">
@@ -163,7 +174,7 @@ const appearances = (await getCollection('appearances'))
                                 : 'bg-indigo-500/10 text-indigo-700 dark:text-indigo-300 border border-indigo-500/20'
                           }`}
                         >
-                          {type === 'open-source' ? 'Open Source' : type}
+                          {type === 'open-source' ? messages.openSource : messages[type]}
                         </span>
                       ))}
                     </div>
@@ -189,7 +200,7 @@ const appearances = (await getCollection('appearances'))
                     rel={isExternal ? 'noopener noreferrer' : undefined}
                     class="inline-flex items-center gap-2 text-sm font-medium text-foreground hover:text-primary transition-colors no-underline"
                   >
-                    {isExternal ? 'Visit Site' : 'View Details'}
+                    {isExternal ? messages.visitSite : messages.viewDetails}
                     <svg
                       xmlns="http://www.w3.org/2000/svg"
                       width="16"
@@ -214,7 +225,7 @@ const appearances = (await getCollection('appearances'))
                       target="_blank"
                       rel="noopener noreferrer"
                       class="ml-auto inline-flex items-center gap-2 text-sm font-medium text-muted-foreground hover:text-foreground transition-colors no-underline"
-                      aria-label={`GitHub repository for ${project.data.title}`}
+                      aria-label={messages.githubRepository(project.data.title)}
                     >
                       <svg
                         xmlns="http://www.w3.org/2000/svg"
@@ -245,14 +256,14 @@ const appearances = (await getCollection('appearances'))
     <section>
       <div class="flex items-baseline justify-between mb-8 sm:mb-12">
         <h2 class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-          Talks & Appearances
+          {messages.talks}
         </h2>
         <div class="h-px flex-1 mx-4 sm:mx-8 bg-border opacity-70"></div>
         <a
           href="/appearances"
           class="px-2 py-0.5 rounded-md text-xs font-bold uppercase tracking-widest hover:bg-accent hover:text-primary transition-all no-underline"
         >
-          View appearances
+          {messages.viewAppearances}
         </a>
       </div>
       <div class="space-y-4 sm:space-y-6">
@@ -273,7 +284,7 @@ const appearances = (await getCollection('appearances'))
               {item.data.lang && item.data.lang !== 'en' && (
                 <span
                   class="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-secondary/50 text-[10px] font-bold uppercase tracking-tighter text-muted-foreground group-hover:text-foreground transition-colors cursor-help"
-                  title={`Language: ${item.data.lang}`}
+                  title={messages.language(item.data.lang)}
                 >
                   <span class="text-sm leading-none group-hover:scale-110 transition-transform">
                     {getLangFlag(item.data.lang)}

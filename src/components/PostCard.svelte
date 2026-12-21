@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { getMessages } from '@/lib/i18n';
   import { formatDate } from '@/lib/utils/date';
   import { getLangFlag } from '@/lib/utils/lang';
 
@@ -21,6 +22,7 @@
   }
 
   let { post, readTime, slug }: Props = $props();
+  const messages = $derived(getMessages(post.data.lang));
 </script>
 
 <article
@@ -40,7 +42,7 @@
         datetime={post.data.pubDate.toISOString()}
         class="flex-shrink-0 text-xs font-medium text-muted-foreground tabular-nums uppercase tracking-widest"
       >
-        {formatDate(post.data.pubDate)}
+        {formatDate(post.data.pubDate, post.data.lang)}
       </time>
     </div>
 
@@ -65,7 +67,7 @@
               d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"
             />
           </svg>
-          Featured
+          {messages.featured}
         </div>
         <span class="hidden sm:inline text-border">•</span>
       {/if}
@@ -84,7 +86,7 @@
               clip-rule="evenodd"
             />
           </svg>
-          Draft
+          {messages.draft}
         </div>
         <span class="hidden sm:inline text-border">•</span>
       {/if}
@@ -119,7 +121,7 @@
         <span class="hidden sm:inline text-border">•</span>
         <div
           class="flex items-center gap-1.5 transition-all cursor-help"
-          title={`Language: ${post.data.lang}`}
+          title={messages.language(post.data.lang)}
         >
           <span class="text-sm leading-none">{getLangFlag(post.data.lang)}</span>
           <span class="text-[10px] opacity-70 uppercase">{post.data.lang}</span>
