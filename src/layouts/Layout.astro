@@ -10,7 +10,7 @@ const pageLang = Astro.props.lang || SITE.lang;
 ---
 
 <Document {...Astro.props}>
-  <div class="max-w-5xl 3xl:max-w-7xl mx-auto container-padding">
+  <div class="max-w-(--content-width) mx-auto container-padding">
     <Header lang={pageLang} />
     <main class="py-12 sm:py-16 lg:py-24">
       <slot />

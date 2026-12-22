@@ -66,6 +66,44 @@
 }
 
 @layer base {
+  /* Design tokens: see docs/custom-design.md. site/theme.css overrides them. */
+  :root {
+    --font-heading: var(--font-sans);
+    --content-width: 64rem;
+    --page-gutter: 1rem;
+    --section-gap: 6rem;
+    --card-padding: 1.5rem;
+    --radius-card: 1rem;
+    --shadow-card: 0 0 #0000;
+    --shadow-raised: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+  }
+
+  @media (width >= 40rem) {
+    :root {
+      --page-gutter: 1.5rem;
+    }
+  }
+
+  @media (width >= 64rem) {
+    :root {
+      --page-gutter: 2rem;
+      --section-gap: 8rem;
+    }
+  }
+
+  @media (width >= 80rem) {
+    :root {
+      --page-gutter: 3rem;
+    }
+  }
+
+  @media (width >= 1920px) {
+    :root {
+      --page-gutter: 6rem;
+      --content-width: 80rem;
+    }
+  }
+
   .dark {
     --color-background: #212737;
     --color-foreground: #eaedf3;
@@ -131,6 +169,7 @@
   h5,
   h6 {
     @apply tracking-tight font-black;
+    font-family: var(--font-heading);
     line-height: 1.1;
   }
 
@@ -178,7 +217,7 @@
 
   /* Fluid Container Padding */
   .container-padding {
-    @apply px-4 sm:px-6 lg:px-8 xl:px-12 3xl:px-24;
+    padding-inline: var(--page-gutter);
   }
 }
 
