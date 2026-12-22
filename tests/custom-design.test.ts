@@ -14,6 +14,30 @@ tags: [design-fixture]
 Fixture content.
 `;
 
+function count(html: string, text: string) {
+  return html.split(text).length - 1;
+}
+
+const hiddenPosts = {
+  'site/content/posts/design-draft.md': `---
+title: Hidden draft
+description: Draft
+pubDate: 2020-01-02
+draft: true
+slug: design-draft
+---
+Draft.
+`,
+  'site/content/posts/design-future.md': `---
+title: Hidden future
+description: Future
+pubDate: 2999-01-01
+slug: design-future
+---
+Future.
+`,
+};
+
 test('loads site/theme.css on every page after the engine styles', async (t) => {
   const fixture = await buildSite(t, post, undefined, {
     'site/theme.css': ':root { --color-primary: #123456; }\n',
@@ -60,4 +84,54 @@ const { post, slug, readTime } = Astro.props;
       `Post card props in ${page}`
     );
   }
+});
+
+test('renders a personal home page with typed data inside the engine document', async (t) => {
+  const fixture = await buildSite(t, post, undefined, {
+    ...hiddenPosts,
+    'site/components/HomePage.astro': `---
+import type { HomePageProps } from '@/design/types';
+
+type Props = HomePageProps;
+const { site, lang, messages, hero, posts, projects, appearances } = Astro.props;
+---
+<section data-personal-home data-lang={lang} data-author={site.author}>
+  <h1>{messages.latestWriting}</h1>
+  <div data-hero set:html={hero.html} />
+  <ol>
+    {posts.all.map((post) => (
+      <li data-url={post.url} data-lang={post.lang} data-read-time={post.readTime}>
+        {post.entry.data.title}
+      </li>
+    ))}
+  </ol>
+  <p data-selected={\`\${posts.featured.length}/\${posts.latest.length}\`} />
+  <ul>{projects.all.map((project) => <li data-project={project.url} data-external={String(project.external)} />)}</ul>
+  <p data-selected-projects={projects.selected.length} />
+  <ul>{appearances.all.map((item) => <li data-appearance={item.entry.data.link} />)}</ul>
+  <p data-recent-appearances={appearances.recent.length} />
+</section>
+`,
+  });
+  const html = await readFile(path.join(fixture, 'dist/index.html'), 'utf8');
+  assert.ok(html.includes('data-personal-home data-lang="en-US" data-author="Astronaut"'));
+  assert.ok(html.includes('<h1>Latest writing</h1>'));
+  assert.ok(!html.includes('class="hero-content'), 'Engine home page left');
+  assert.ok(
+    html.includes('data-url="/posts/design-fixture" data-lang="en-US" data-read-time="1 min read"')
+  );
+  assert.ok(!html.includes('Hidden draft'), 'Draft post on the home page');
+  assert.ok(!html.includes('Hidden future'), 'Future post on the home page');
+  assert.match(html, /data-selected="\d+\/\d+"/);
+  assert.match(html, /data-project="\/projects\/spaceship" data-external="false"/);
+  assert.match(html, /data-selected-projects="[1-9]\d*"/);
+  assert.match(html, /data-appearance="https:/);
+  assert.match(html, /data-recent-appearances="[1-9]\d*"/);
+  assert.match(html, /<title>Welcome \| Spaceship<\/title>/);
+  assert.match(html, /rel="canonical" href="https:\/\/[^"]+\/"/);
+  assert.match(html, /property="og:title" content="Welcome \| Spaceship"/);
+  assert.match(html, /type="application\/rss\+xml"/);
+  assert.match(html, /type="application\/ld\+json"/);
+  assert.equal(count(html, 'component-url="/_astro/SearchModal'), 1);
+  assert.equal(count(html, '<header'), 1);
 });
