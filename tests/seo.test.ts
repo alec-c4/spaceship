@@ -24,7 +24,10 @@ Text.
 `,
     undefined,
     {
-      'site/config.ts': config.replace(/website: '[^']*'/, "website: 'https://example.test/'"),
+      // The fixture site has no analytics, whatever the real site configures.
+      'site/config.ts': config
+        .replace(/website: '[^']*'/, "website: 'https://example.test/'")
+        .replace(/googleAnalyticsId: '[^']*'/, "googleAnalyticsId: ''"),
     }
   );
 });
@@ -79,4 +82,8 @@ test('describes a post as an article with its publication and update dates', asy
   assert.equal(meta(post, 'article:modified_time'), '2020-02-01T00:00:00.000Z');
   assert.match(post, /"dateModified":"2020-02-01T00:00:00.000Z"/);
   assert.equal(meta(await page('index.html'), 'og:type'), 'website');
+});
+
+test('contacts no analytics host when analytics is not configured', async () => {
+  assert.doesNotMatch(await page('index.html'), /googletagmanager/);
 });
