@@ -15,6 +15,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Project cards on the projects page ignored the `--card-padding`, `--radius-card` and `--shadow-card` tokens.
 
+### Security
+
+- Updated `postcss-selector-parser` 7 to 7.2.1, which fixes quadratic selector parsing.
+
 ## [1.4.1] - 2026-12-22
 
 ### Fixed
