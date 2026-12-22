@@ -1,0 +1,60 @@
+import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
+import { after, before, test } from 'node:test';
+import { buildSite } from './helpers/build-site.ts';
+
+const project = path.resolve(import.meta.dirname, '..');
+const cleanups: (() => Promise<void>)[] = [];
+let fixture: string;
+
+before(async () => {
+  const config = await readFile(path.join(project, 'site/config.ts'), 'utf8');
+  fixture = await buildSite(
+    { after: (fn: () => Promise<void>) => cleanups.push(fn) } as never,
+    `---
+title: SEO fixture
+description: A post that checks metadata.
+pubDate: 2020-01-01
+updatedDate: 2020-02-01
+slug: seo-fixture
+---
+Text.
+`,
+    undefined,
+    {
+      'site/config.ts': config.replace(/website: '[^']*'/, "website: 'https://example.test/'"),
+    }
+  );
+});
+
+after(async () => {
+  for (const cleanup of cleanups) await cleanup();
+});
+
+function page(file: string) {
+  return readFile(path.join(fixture, 'dist', file), 'utf8');
+}
+
+function jsonLdUrls(html: string) {
+  const urls: string[] = [];
+  for (const [, json] of html.matchAll(
+    /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g
+  )) {
+    JSON.stringify(JSON.parse(json), (key, value) => {
+      if (typeof value === 'string' && /^https?:/.test(value)) urls.push(value);
+      return value;
+    });
+  }
+  return urls;
+}
+
+test('builds structured data URLs without doubled slashes when the site URL ends with a slash', async () => {
+  for (const file of ['index.html', 'posts/seo-fixture/index.html']) {
+    const urls = jsonLdUrls(await page(file)).filter((url) =>
+      url.startsWith('https://example.test')
+    );
+    assert.ok(urls.length > 0, `No structured data URLs in ${file}`);
+    for (const url of urls) assert.doesNotMatch(url, /^https:\/\/[^/]+\/\//, url);
+  }
+});

@@ -40,7 +40,7 @@ export function getBlogPostingSchema(data: {
       name: SITE.title,
       logo: {
         '@type': 'ImageObject',
-        url: `${SITE.website}/${SITE.ogImage}`,
+        url: new URL(SITE.ogImage, SITE.website).toString(),
       },
     },
     url: data.url,
@@ -81,7 +81,7 @@ export function getOrganizationSchema() {
     url: SITE.website,
     logo: {
       '@type': 'ImageObject',
-      url: `${SITE.website}/${SITE.ogImage}`,
+      url: new URL(SITE.ogImage, SITE.website).toString(),
     },
     sameAs: Object.values(SITE.social),
   };
