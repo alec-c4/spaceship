@@ -153,7 +153,7 @@ Other pages keep the engine frame, but use your `Header` and `Footer`.
 | `Footer`   | `lang?: string` — the page language; falls back to `SITE.lang`.                                   |
 | `PostCard` | `post` (the post entry), `slug` (the resolved slug), `readTime` (formatted in the post language). |
 
-Personal components can reuse engine controls such as `@/components/Search.svelte`, `@/components/ThemeToggle.svelte` and `@/components/LanguageSelector.svelte`, and helpers such as `getMessages` from `@/lib/i18n` and `formatDate` from `@/lib/utils/date`. Use `PostCard` from `@/design/components` to pick up a personal card. Do not import `@/design/home` from a personal component.
+Personal components can reuse the engine controls `@/components/Search.svelte`, `@/components/ThemeToggle.svelte` and `@/components/LanguageSelector.svelte`, and helpers such as `getMessages` and `formatDate` from `@/design/helpers`. Use `PostCard` from `@/design/components` to pick up a personal card. Do not import `@/design/home` from a personal component.
 
 ## Theme and design tokens
 
@@ -207,6 +207,7 @@ Fonts: put font files in `site/assets/fonts/`, declare them with `@font-face` in
 pnpm theme:init              # create the starter home page, layout and theme
 pnpm theme:generate home     # create site/components/HomePage.astro
 pnpm theme:generate header footer post-card
+pnpm theme:diff              # compare your design files with the engine defaults
 ```
 
 `theme:init` creates `site/components/HomePage.astro`, `site/layouts/Home.astro` and `site/theme.css`. `theme:generate` takes one or more of `home`, `header`, `footer`, `post-card`, `layout` and `styles`.
@@ -227,10 +228,10 @@ Exit codes and stable error codes:
 
 ## Updating the engine
 
-1. Replace `src/`, `scripts/`, `tests/` and the root configuration files as described in the README. Keep `site/`.
-2. Run `pnpm install`, `pnpm check` and `pnpm build`.
-3. Generated files are your code from the moment they are created: an update does not change them. Read the changelog for changes to the default design or to the props above, and carry over what you want by hand. To compare, generate the new default into a fresh checkout or look at the engine file in `src/` (see the table above).
-4. Files you never generated keep following the engine defaults automatically.
+1. Update with `pnpm engine:update` as described in [Updating Spaceship](updating.md). It never touches `site/`.
+2. Generated files are your code from the moment they are created: an update does not change them. Run `pnpm theme:diff` to see how each of your design files differs from the new engine default, read the changelog, and carry over what you want by hand. `pnpm theme:diff home` limits the comparison to one file.
+3. Files you never generated keep following the engine defaults automatically.
+4. Import only the public modules listed in [Updating Spaceship](updating.md#keep-updates-easy) from your files, so that they keep working after an update.
 
 Incompatible changes to the entry points, their props or the tokens are announced in the changelog.
 

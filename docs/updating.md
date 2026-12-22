@@ -1,0 +1,82 @@
+# Updating Spaceship
+
+A Spaceship site has two parts:
+
+- **The engine**: `src/`, `scripts/`, `tests/`, `docs/` and the root configuration files. Updates replace it.
+- **Your site**: everything in `site/`, namely posts, projects, pages, assets, `site/config.ts`, your design files and `site/engine.json`. Updates never touch it.
+
+`pnpm engine:update` brings the changes of a newer engine into your project and leaves `site/` alone. Do not use `git merge upstream/master` instead: it would also bring the template's demo posts and settings into `site/`.
+
+## Update
+
+Once, add the Spaceship repository as a remote:
+
+```bash
+git remote add upstream https://github.com/alec-c4/spaceship.git
+```
+
+For each update:
+
+```bash
+git fetch upstream --tags
+pnpm engine:update v1.4.0     # a release; without a version: the latest upstream/master
+git diff --cached             # review what changed
+pnpm install
+pnpm check && pnpm test && pnpm build
+pnpm theme:diff               # see how your design files differ from the new defaults
+git commit -m "chore: update spaceship to v1.4.0"
+```
+
+The command:
+
+1. Refuses to start while you have uncommitted changes, so the update can be reviewed on its own.
+2. Reads the engine version your site runs from `site/engine.json`. A new site already has it. A site without it uses the commit it shares with Spaceship in its git history, or the version you pass with `--base v1.3.0`.
+3. Applies the engine changes between that version and the new one to engine files only, with a three-way merge:
+   - an engine file you never changed takes the new version;
+   - your own changes to an engine file are kept when they do not overlap the update;
+   - overlapping changes are left as conflict markers in the file and reported.
+   - an engine file you deleted stays deleted; when the update changes it, the file is listed as skipped.
+4. Merges `package.json` by key: dependencies and scripts you added are kept, versions the engine changed are updated. When your `package.json` then matches the engine's, `pnpm-lock.yaml` is taken from the engine; otherwise run `pnpm install` to refresh it.
+5. Records the new version in `site/engine.json`.
+
+The command works offline: only `git fetch` uses the network, and only when you run it.
+
+### Exit codes
+
+| Exit | Code                  | Meaning                                                                         |
+| ---- | --------------------- | ------------------------------------------------------------------------------- |
+| 0    | —                     | Updated, or already up to date.                                                 |
+| 1    | `CONFLICTS`           | The update overlaps your changes; the files and `package.json` keys are listed. |
+| 1    | `APPLY_FAILED`        | git could not apply the changes; its message is shown.                          |
+| 2    | `DIRTY_WORKTREE`      | Commit or stash your changes first.                                             |
+| 2    | `ENGINE_BASE_UNKNOWN` | No `site/engine.json` and no shared history: pass `--base <version>`.           |
+| 2    | `UNKNOWN_REF`         | The version does not exist locally: run `git fetch upstream --tags`.            |
+| 2    | `USAGE`               | Unknown or repeated arguments.                                                  |
+
+To undo an update before committing it, run `git reset --hard`.
+
+## Keep updates easy
+
+- **Change the design in `site/`**, never in `src/`: see [Individual design](custom-design.md). Generated design files are yours and are not updated; `pnpm theme:diff` shows how they differ from the current defaults.
+- **Put settings in `site/config.ts`.** Only `author`, `title`, `desc` and `website` are required; every other setting has a default in the engine, and the build reports invalid values by name. A setting added by a later version needs no change in your file. You may add settings of your own for your components.
+- **Import only public engine modules** from your files and posts. They keep their names across updates:
+
+  | Module                                                                        | Contents                                                                                   |
+  | ----------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------ |
+  | `@/config`                                                                    | `SITE`, the complete settings, and the `SiteConfigInput` type for `site/config.ts`.        |
+  | `@/mdx`                                                                       | Components for MDX posts: `Mermaid`.                                                       |
+  | `@/design/components`                                                         | `Header`, `Footer` and `PostCard`, yours when you have them.                               |
+  | `@/design/helpers`                                                            | `getMessages`, `getLocale`, `formatDate`, `getLangFlag`, `getLanguageName`, `getReadTime`. |
+  | `@/design/types`                                                              | Props types such as `HomePageProps` and `HomeLayoutProps`.                                 |
+  | `@/components/Search.svelte`, `ThemeToggle.svelte`, `LanguageSelector.svelte` | Engine controls for your header or footer.                                                 |
+  | `@/site-assets/*`                                                             | Files in `site/assets/`.                                                                   |
+
+  Other files in `src/` may be renamed or removed by any update.
+
+- **Keep your own components in `site/`**, for example in `site/components/`, and import them with relative paths.
+- **If you must change an engine file**, keep the change small: the next update merges it or reports a conflict, which you resolve once.
+- **Add dependencies with `pnpm add`**: the update keeps them in `package.json`.
+
+## For maintainers
+
+Each release tag `vX.Y.Z` sets `"version": "X.Y.Z"` in `package.json` and `"ref": "vX.Y.Z"` in `site/engine.json`, so a site created from the release knows its engine version. A test checks that the two match. Paths owned by the engine are listed in `scripts/engine-files.ts`.

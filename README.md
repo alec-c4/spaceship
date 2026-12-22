@@ -166,6 +166,7 @@ Comprehensive guides are available as blog posts in your installation:
 
 - **[Localization and accessibility](docs/localization-and-accessibility.md)** - Language selection, keyboard search, reduced motion, and verification commands
 - **[Individual design](docs/custom-design.md)** - Your home page, layout, components and theme tokens, generators and engine updates
+- **[Updating Spaceship](docs/updating.md)** - Engine updates that leave your site alone, and the public engine modules
 
 ### Quick Links
 
@@ -197,19 +198,16 @@ More details: [Astro Deployment Guide](https://docs.astro.build/en/guides/deploy
 
 ## � Updating
 
-Spaceship is designed with a "core vs content" separation. This makes updating to new versions straightforward:
+`site/` holds your content, settings and design; everything else is the engine. `pnpm engine:update` brings a newer engine into your project, merges your own changes to engine files and never touches `site/`:
 
-1. **Keep your `site/` folder**: This contains all your posts, projects, assets, configuration and design.
-2. **Download the latest version** of Spaceship.
-3. **Replace the core files** in your project with the new ones:
-   - `src/` (The engine)
-   - `scripts/` and `tests/` (Generators and checks)
-   - `public/` (Static assets shell)
-   - `astro.config.mjs` (Main configuration)
-   - `package.json` & `pnpm-lock.yaml` (Dependencies)
-   - `tsconfig.json` (Tooling config)
-4. **Run `pnpm install`** to update dependencies.
-5. **Verify**: Your content in `site/` will automatically be picked up by the new engine. Design files you generated are your code and are not updated; see [Individual design](docs/custom-design.md#updating-the-engine).
+```bash
+git remote add upstream https://github.com/alec-c4/spaceship.git   # once
+git fetch upstream --tags
+pnpm engine:update v1.4.0
+pnpm install && pnpm check && pnpm test
+```
+
+See [Updating Spaceship](docs/updating.md) for the details and for how to keep updates easy.
 
 ## �📜 License
 

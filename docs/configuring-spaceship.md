@@ -2,21 +2,22 @@ This guide covers all configuration options available in Spaceship and how to cu
 
 ## Configuration File
 
-All site settings are in `site/config.ts`. This TypeScript file provides type safety and autocompletion.
+All site settings are in `site/config.ts`. Only `author`, `title`, `desc` and `website` are required: every other setting has a default in the engine, and the build stops with the names of any invalid values. `satisfies SiteConfigInput` gives you type checking and autocompletion.
 
 ## Basic Site Information
 
 ```typescript
-export const SITE: SiteConfig = {
+import type { SiteConfigInput } from '@/config';
+
+export const SITE = {
   author: 'Your Name',
   title: 'Your Blog Title',
   desc: 'Your blog description',
   website: 'https://yourdomain.com',
   lang: 'en-US',
-  base: '/',
   ogImage: 'og.png',
   // ...
-};
+} satisfies SiteConfigInput;
 ```
 
 ### Key Fields
@@ -26,7 +27,6 @@ export const SITE: SiteConfig = {
 - **desc**: Site description (SEO, social sharing)
 - **website**: Full URL of your site
 - **lang**: Language code (e.g., 'en-US', 'ru-RU')
-- **base**: Base path if not hosting at root
 - **ogImage**: Default Open Graph image
 
 ## Social Links
@@ -229,30 +229,16 @@ The full list of tokens, the home page, layout and component replacements and th
 
 ## Updating Spaceship
 
-To get the latest features and bug fixes:
+Run `pnpm engine:update` to bring a newer engine into your project. It applies the engine changes with a three-way merge, keeps your own dependencies and never touches `site/`:
 
 ```bash
-git remote add upstream https://github.com/alec-c4/spaceship.git
-git fetch upstream
-git merge upstream/main
+git remote add upstream https://github.com/alec-c4/spaceship.git   # once
+git fetch upstream --tags
+pnpm engine:update v1.4.0
+pnpm install && pnpm check && pnpm test
 ```
 
-**Note:** Be careful merging if you've customized code. Review conflicts carefully.
-
-### Safe Update Strategy
-
-1. **Commit your changes** first
-2. **Create a backup branch**
-   ```bash
-   git checkout -b backup-before-update
-   git checkout main
-   ```
-3. **Merge upstream**
-   ```bash
-   git merge upstream/main
-   ```
-4. **Test thoroughly** with `pnpm dev`
-5. **If issues**, restore from backup
+Do not use `git merge upstream/master`: it would also bring the template's demo content into `site/`. See [Updating Spaceship](updating.md) for details.
 
 ## Deployment
 
