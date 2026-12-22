@@ -11,6 +11,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - `site/components/PostPage.astro`, `PostArchive.astro` and `TagArchive.astro` replace the post page, the blog page and tag pages. `pnpm theme:generate post archive tag` copies the engine defaults. Their props are `PostPageProps`, `PostArchiveProps` and `TagArchiveProps` from `@/design/types`; `@/design/post` and the post page controls in `@/components/` are public.
 
+### Fixed
+
+- Project cards on the projects page ignored the `--card-padding`, `--radius-card` and `--shadow-card` tokens.
+
 ## [1.4.1] - 2026-12-22
 
 ### Fixed

@@ -34,7 +34,7 @@ const projects = await getProjects();
       const target = isExternal ? '_blank' : '_self';
 
       return (
-        <article class="flex flex-col h-full p-6 rounded-2xl bg-secondary/30 border border-border/50 hover:bg-secondary/50 hover:border-border transition-all duration-300 group">
+        <article class="flex flex-col h-full p-(--card-padding) rounded-(--radius-card) [box-shadow:var(--shadow-card)] bg-secondary/30 border border-border/50 hover:bg-secondary/50 hover:border-border transition-all duration-300 group">
           <div class="flex-1">
             <a
               href={projectUrl}

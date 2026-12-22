@@ -209,7 +209,7 @@ Change tokens rather than Tailwind classes: put light values in `:root` and dark
 | Width   | `--content-width`            | `64rem`; `80rem` from 1920px                                                                                     |
 | Spacing | `--page-gutter`              | `1rem`; `1.5rem` from 40rem, `2rem` from 64rem, `3rem` from 80rem, `6rem` from 1920px                            |
 |         | `--section-gap`              | `6rem`; `8rem` from 64rem (between home page sections)                                                           |
-|         | `--card-padding`             | `1.5rem` (project cards)                                                                                         |
+|         | `--card-padding`             | `1.5rem` (project cards on the home and projects pages)                                                          |
 | Radius  | `--radius-card`              | `1rem` (post cards, project cards, profile photo)                                                                |
 | Shadows | `--shadow-card`              | none (project cards)                                                                                             |
 |         | `--shadow-raised`            | Tailwind `shadow-xl` (profile photo)                                                                             |

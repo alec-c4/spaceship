@@ -76,6 +76,19 @@ test('loads site/theme.css on every page after the engine styles', async (t) => 
     assert.ok(engine > -1, `Missing engine theme in ${page}`);
     assert.ok(personal > engine, `Personal theme must follow the engine theme in ${page}`);
   }
+  // Project cards follow the card tokens, so the theme reaches the projects page too.
+  const projects = await readFile(path.join(fixture, 'dist/projects/index.html'), 'utf8');
+  const cards = [...projects.matchAll(/<article class="([^"]*)"/g)].map((match) => match[1]);
+  assert.ok(cards.length > 0, 'Missing project cards');
+  for (const card of cards) {
+    for (const token of [
+      'p-(--card-padding)',
+      'rounded-(--radius-card)',
+      '[box-shadow:var(--shadow-card)]',
+    ]) {
+      assert.ok(card.split(' ').includes(token), `Project card without ${token}`);
+    }
+  }
 });
 
 test('uses personal header, footer and post card components on every page', async (t) => {
