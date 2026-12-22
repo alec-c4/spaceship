@@ -3,7 +3,7 @@ import type { GetStaticPaths } from 'astro';
 import Layout from '@/layouts/Layout.astro';
 import { SITE } from '@/config';
 import { getMessages } from '@/lib/i18n';
-import PostCard from '@/components/PostCard.astro';
+import { PostCard } from '@/design/components';
 import Breadcrumbs from '@/components/Breadcrumbs.svelte';
 import { getBreadcrumbSchema } from '@/lib/schemas';
 import { getReadTime } from '@/lib/utils/readTime';
