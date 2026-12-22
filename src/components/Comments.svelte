@@ -1,7 +1,7 @@
 <script lang="ts">
   import { getMessages } from '@/lib/i18n';
 
-  let { lang = 'en' }: { lang?: string } = $props();
+  let { lang }: { lang: string } = $props();
   const messages = $derived(getMessages(lang));
   import { onMount } from 'svelte';
   import { SITE } from '@/config';

@@ -3,12 +3,12 @@ import { getMessages } from '@/lib/i18n';
 import { getPublishedPosts, getPostSlug } from '@/lib/utils/posts';
 
 interface Props {
-  lang?: string;
+  lang: string;
   seriesId: string;
   currentPostId: string;
 }
 
-const { seriesId, currentPostId, lang = 'en' } = Astro.props;
+const { seriesId, currentPostId, lang } = Astro.props;
 const messages = getMessages(lang);
 
 const allPosts = await getPublishedPosts();

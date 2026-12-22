@@ -1,12 +1,12 @@
 <script lang="ts">
   import { getMessages } from '@/lib/i18n';
   interface Props {
-    lang?: string;
+    lang: string;
     title: string;
     urlPath: string;
   }
 
-  let { title, urlPath, lang = 'en' }: Props = $props();
+  let { title, urlPath, lang }: Props = $props();
   const messages = $derived(getMessages(lang));
   let copied = $state(false);
 

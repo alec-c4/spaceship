@@ -3,7 +3,7 @@
   import { uiState } from '@/lib/ui.svelte';
   import { getMessages } from '@/lib/i18n';
 
-  let { lang = 'en' }: { lang?: string } = $props();
+  let { lang }: { lang: string } = $props();
   const messages = $derived(getMessages(lang));
   let dialog: HTMLDialogElement;
 

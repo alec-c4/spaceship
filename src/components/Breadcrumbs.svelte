@@ -1,11 +1,11 @@
 <script lang="ts">
   import { getMessages } from '@/lib/i18n';
   interface Props {
-    lang?: string;
+    lang: string;
     items: { name: string; href: string }[];
   }
 
-  let { items, lang = 'en' }: Props = $props();
+  let { items, lang }: Props = $props();
   const messages = $derived(getMessages(lang));
 </script>
 

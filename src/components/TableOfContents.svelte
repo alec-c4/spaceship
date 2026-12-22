@@ -9,11 +9,11 @@
   }
 
   interface Props {
-    lang?: string;
+    lang: string;
     headings: Heading[];
   }
 
-  let { headings, lang = 'en' }: Props = $props();
+  let { headings, lang }: Props = $props();
   const messages = $derived(getMessages(lang));
   let activeId = $state('');
 

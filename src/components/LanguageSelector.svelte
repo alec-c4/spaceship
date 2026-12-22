@@ -2,8 +2,7 @@
   import { getMessages } from '@/lib/i18n';
   import { getLangFlag } from '@/lib/utils/lang';
 
-  let { translations, lang = 'en' }: { translations: Record<string, string>; lang?: string } =
-    $props();
+  let { translations, lang }: { translations: Record<string, string>; lang: string } = $props();
   const messages = $derived(getMessages(lang));
 </script>
 
