@@ -1,87 +1,85 @@
 ---
-title: 'Interactive Post with Svelte'
-description: 'A blog post demonstrating MDX with interactive Svelte components'
-pubDate: 2026-01-20
-tags: ['MDX', 'svelte', 'Interactive', 'Components', 'TypeScript']
+title: 'Interactive posts with MDX'
+description: 'Svelte components and Mermaid diagrams inside a post: write MDX, import components and choose when they load.'
+pubDate: 2026-02-07
+slug: 'interactive-post'
+tags: ['mdx', 'svelte', 'guide']
+featured: true
 ---
 
 import Counter from '../_components/Counter.svelte';
 import GreetingInput from '../_components/GreetingInput.svelte';
 import { Mermaid } from '@/mdx';
 
-# Interactive Blogging with MDX and Svelte
+A post with the `.mdx` extension is Markdown that can import and use components. The page stays static HTML; only the components you mark load JavaScript.
 
-This post demonstrates the power of **MDX** - combining Markdown with Svelte components!
+## Svelte components
 
-## Interactive Counter
+Keep your components in `site/`, for example in `site/content/_components/`. A folder or file whose name starts with `_` is never published as a post.
 
-Click the button below to see Svelte reactivity in action:
+<Counter client:visible />
 
-<Counter client:load />
+```mdx
+import Counter from '../_components/Counter.svelte';
 
-## Dynamic Greeting
+<Counter client:visible />
+```
 
-Type your name to see a personalized greeting:
+The `client:` directive decides when a component starts working:
 
-<GreetingInput client:load />
+| Directive        | Loads the component                         |
+| ---------------- | ------------------------------------------- |
+| `client:load`    | as soon as the page opens                   |
+| `client:visible` | when it scrolls into view                   |
+| `client:idle`    | when the browser has nothing else to do     |
+| none             | never: the component renders as static HTML |
 
-## Architecture Diagram :rocket:
+Components can keep state and react to input:
 
-Here's how our component architecture works:
+<GreetingInput client:visible />
+
+## Diagrams
+
+The engine offers a Mermaid component through `@/mdx`. The diagram follows the light or dark theme.
 
 <Mermaid
-  client:load
+  client:visible
   chart={`
-graph TD
-    A[MDX File] -->|Import| B[Svelte Components]
-    A -->|Write| C[Markdown Content]
-    B -->|Hydrate| D[Interactive UI]
-    C -->|Render| E[Static HTML]
-    D --> F[Final Page]
-    E --> F
-    F -->|Enhanced| G[User Experience]
-    
-    style A fill:#f9f,stroke:#333,stroke-width:2px
-    style F fill:#bbf,stroke:#333,stroke-width:2px
-    style G fill:#bfb,stroke:#333,stroke-width:2px
+flowchart LR
+    content["site/content"] --> engine["Spaceship engine (src/)"]
+    config["site/config.ts"] --> engine
+    design["site/theme.css and components"] --> engine
+    engine --> build["pnpm build"]
+    build --> html["Static HTML"]
+    build --> og["Social images"]
+    build --> feed["RSS, sitemap, search index"]
 `}
 />
 
-## Why MDX with Svelte?
+Sequence diagrams, state diagrams, timelines and the other Mermaid diagram types work the same way:
 
-MDX combines:
+<Mermaid
+  client:visible
+  chart={`
+sequenceDiagram
+    participant You
+    participant Engine as pnpm engine:update
+    participant Git
+    You->>Engine: run with a new version
+    Engine->>Git: apply engine changes, three-way merge
+    Git-->>Engine: changed files and conflicts
+    Engine-->>You: summary, site/ untouched
+`}
+/>
 
-1. **Markdown's simplicity** - Easy to write content
-2. **Svelte's interactivity** - Add dynamic components
-3. **Type safety** - Full TypeScript support
+```mdx
+import { Mermaid } from '@/mdx';
 
-### Code Example
-
-Here's the counter component code:
-
-```svelte
-<script lang="ts">
-  import Button from '$lib/components/ui/button/button.svelte';
-  let count = $state(0);
-</script>
-
-<div class="my-6 p-6 border border-border rounded-lg bg-card">
-  <p class="mb-4 text-lg">Current count: <strong>{count}</strong></p>
-  <Button onclick={() => count++}>Increment Counter</Button>
-  <Button variant="outline" onclick={() => (count = 0)} class="ml-2">Reset</Button>
-</div>
+<Mermaid
+  client:visible
+  chart={`flowchart LR
+    A --> B`}
+/>
 ```
 
-## How It Works
-
-In MDX files, you can:
-
-- Write regular Markdown content
-- Import Svelte components
-- Use them with `client:load` directive for hydration
-- Mix static and interactive content
-- Create diagrams with Mermaid :fire:
-
-## Conclusion
-
-With MDX and Svelte, your blog posts can be as interactive as you want them to be!
+Import engine components only from `@/mdx`: other engine paths may change in an update.

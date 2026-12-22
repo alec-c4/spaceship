@@ -1,9 +1,10 @@
 ---
 title: 'Spaceship'
-description: 'A premium blog template built with Astro 5, Svelte 5, and Tailwind 4.'
-link: 'https://spaceship.alec.dev'
-github: 'https://github.com/alec/spaceship'
-tags: ['Astro', 'Svelte 5', 'Tailwind 4']
+description: 'A blog and portfolio engine built with Astro, Svelte and Tailwind. This card links straight to the website.'
+link: 'https://github.com/alec-c4/spaceship'
+github: 'https://github.com/alec-c4/spaceship'
+tags: ['astro', 'svelte', 'tailwind']
 types: ['open-source']
-order: 2
+order: 1
+directLink: true
 ---

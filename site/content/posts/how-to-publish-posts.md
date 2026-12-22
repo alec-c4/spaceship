@@ -2,8 +2,9 @@
 title: 'How to Publish Posts in Spaceship'
 description: 'Complete guide to creating and publishing blog posts, including frontmatter options, image handling, and advanced features.'
 pubDate: 2026-02-01
+slug: 'how-to-publish-posts'
 tags: ['tutorial', 'blogging', 'spaceship']
-featured: true
+featured: false
 ---
 
 This guide covers everything you need to know about creating and publishing blog posts in Spaceship.
@@ -15,7 +16,8 @@ Posts are stored in `site/content/posts/` as Markdown (`.md`) or MDX (`.mdx`) fi
 ### File Naming
 
 - Use kebab-case: `my-awesome-post.md`
-- File name becomes the URL slug: `/posts/my-awesome-post`
+- The address is the publication date and the file name: `/posts/2026-02-01-my-awesome-post`
+- Set `slug` in the frontmatter to choose the address yourself: `slug: 'my-awesome-post'` gives `/posts/my-awesome-post`
 - Files starting with `_` are ignored
 
 ### Basic Post Structure
@@ -161,28 +163,38 @@ This post will:
 
 ## Working with Images
 
-### Local Images
+### Images next to the post
 
-Store images in `src/assets/` and import them:
+Put a post in a folder with its images and use a relative path. Spaceship optimizes these images at build time: it compresses them, stores them under a name that changes with their content, and sets their size so the page does not jump while they load.
 
-```mdx
----
-title: 'Post with Images'
----
-
-import myImage from '@/assets/my-image.png';
-import { Image } from 'astro:assets';
-
-<Image src={myImage} alt="Description" />
+```text
+site/content/posts/my-trip/
+├── index.md
+└── mountains.jpg
 ```
 
-### Public Images
+```markdown
+![Mountains at sunrise](./mountains.jpg)
+```
 
-Place images in `public/images/` and reference directly:
+The folder name takes the place of the file name in the address: `/posts/2026-02-01-my-trip/`. In MDX, import the image to use the `Image` component:
+
+```mdx
+import { Image } from 'astro:assets';
+import mountains from './mountains.jpg';
+
+<Image src={mountains} alt="Mountains at sunrise" width={800} />
+```
+
+### Files in site/assets
+
+Files in `site/assets/` are served as they are, under `/`. Use them for images you do not want processed:
 
 ```markdown
 ![Alt text](/images/my-image.png)
 ```
+
+This example points to `site/assets/images/my-image.png`.
 
 ### Remote Images
 
@@ -192,16 +204,15 @@ Place images in `public/images/` and reference directly:
 
 ### Image Optimization Tips
 
-1. **Use WebP or AVIF** for better compression
-2. **Optimize before upload** - use tools like ImageOptim or Squoosh
-3. **Use descriptive alt text** for accessibility and SEO
-4. **Consider lazy loading** for performance
+1. **Keep images next to the post** so they are optimized for you
+2. **Use descriptive alt text** for accessibility and SEO
+3. **Prefer JPEG, WebP or AVIF** for photos and PNG or SVG for drawings
 
 ## Working with Files
 
 ### Downloadable Files
 
-Place files in `public/files/` and link to them:
+Place files in `site/assets/files/` and link to them:
 
 ```markdown
 [Download PDF](/files/my-document.pdf)
@@ -361,7 +372,7 @@ description: 'Everything you need to know about Astro framework'
 pubDate: 2026-02-01
 updatedDate: 2026-02-05
 tags: ['astro', 'tutorial', 'web-development']
-featured: true
+featured: false
 ogImage: '/images/astro-guide-og.png'
 series:
   id: 'astro-series'

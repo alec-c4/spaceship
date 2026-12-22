@@ -1,9 +1,11 @@
 ---
-title: 'The Future of Web Development with Astro'
-event: 'AstroConf 2024'
-date: 2024-05-15
+title: 'The future of web development with Astro'
+event: 'AstroConf'
+date: 2025-05-15
 type: 'talk'
-link: 'https://youtube.com/example'
-description: 'A deep dive into how Astro 5 and Svelte 5 are changing the way we build the web.'
+media: 'video'
+duration: '32 min'
+link: 'https://example.com/astroconf'
+description: 'How islands and static rendering change the way we build content sites. The talk was given in Polish, so the timeline shows its language.'
 lang: pl
 ---
