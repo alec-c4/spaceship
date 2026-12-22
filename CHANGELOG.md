@@ -7,9 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.0] - 2026-12-22
+
 ### Added
 
 - `site/components/PostPage.astro`, `PostArchive.astro` and `TagArchive.astro` replace the post page, the blog page and tag pages. `pnpm theme:generate post archive tag` copies the engine defaults. Their props are `PostPageProps`, `PostArchiveProps` and `TagArchiveProps` from `@/design/types`; `@/design/post` and the post page controls in `@/components/` are public.
+
+### Changed
+
+- Dependabot proposes weekly updates, with minor and patch versions grouped; `actions/stale` 10 → 11.
 
 ### Fixed
 
@@ -353,7 +359,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/alec-c4/spaceship/compare/v1.4.1...HEAD
+[Unreleased]: https://github.com/alec-c4/spaceship/compare/v1.5.0...HEAD
+[1.5.0]: https://github.com/alec-c4/spaceship/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/alec-c4/spaceship/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/alec-c4/spaceship/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/alec-c4/spaceship/compare/v1.2.6...v1.3.0
