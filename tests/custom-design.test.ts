@@ -279,10 +279,13 @@ const { lang, messages, tag, posts } = Astro.props;
     archive,
     /<ol data-year="2020"><li data-url="\/posts\/design-fixture">Design fixture</
   );
-  assert.match(
-    archive,
-    /data-tag="design-fixture" data-count="1" href="\/posts\/tag\/design-fixture"/
-  );
+  // The 20 most used tags depend on the site's own posts, so check their shape only.
+  const tags = [...archive.matchAll(/data-tag="([^"]+)" data-count="(\d+)" href="([^"]+)"/g)];
+  assert.ok(tags.length > 0 && tags.length <= 20, `Unexpected number of tags: ${tags.length}`);
+  for (const [, name, total, url] of tags) {
+    assert.ok(Number(total) >= 1, `Tag ${name} without posts`);
+    assert.equal(url, `/posts/tag/${name}`);
+  }
   assert.ok(!archive.includes('class="group relative -mx-4'), 'Engine blog page left');
 
   const tag = await readFile(
