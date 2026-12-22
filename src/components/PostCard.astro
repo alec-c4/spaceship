@@ -124,7 +124,9 @@ const showLanguage =
             class="flex items-center gap-1.5 transition-all cursor-help"
             title={messages.language(post.data.lang)}
           >
-            <span class="text-sm leading-none">{getLangFlag(post.data.lang)}</span>
+            <span class="text-sm leading-none" aria-hidden="true">
+              {getLangFlag(post.data.lang)}
+            </span>
             <span class="text-[10px] opacity-70 uppercase">{post.data.lang}</span>
           </div>
         </>

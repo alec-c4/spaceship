@@ -99,7 +99,10 @@ const sortedYears = Object.keys(appearancesByYear).sort((a, b) => Number(b) - Nu
                               class="inline-flex items-center gap-1 hover:text-foreground transition-colors cursor-help"
                               title={messages.language(item.data.lang)}
                             >
-                              <span class="text-base leading-none group-hover:scale-110 transition-all">
+                              <span
+                                class="text-base leading-none group-hover:scale-110 transition-all"
+                                aria-hidden="true"
+                              >
                                 {getLangFlag(item.data.lang)}
                               </span>
                               <span class="text-[10px] font-bold uppercase tracking-tighter opacity-70">

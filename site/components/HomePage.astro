@@ -245,7 +245,10 @@ const { site, lang, messages, hero, posts, projects, appearances } = Astro.props
                   class="inline-flex items-center gap-1.5 px-1.5 py-0.5 rounded bg-secondary/50 text-[10px] font-bold uppercase tracking-tighter text-muted-foreground group-hover:text-foreground transition-colors cursor-help"
                   title={messages.language(item.data.lang)}
                 >
-                  <span class="text-sm leading-none group-hover:scale-110 transition-transform">
+                  <span
+                    class="text-sm leading-none group-hover:scale-110 transition-transform"
+                    aria-hidden="true"
+                  >
                     {getLangFlag(item.data.lang)}
                   </span>
                   {item.data.lang}

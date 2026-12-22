@@ -1,6 +1,6 @@
 <script lang="ts">
   import { getMessages } from '@/lib/i18n';
-  import { getLangFlag } from '@/lib/utils/lang';
+  import { getLangFlag, getLanguageName } from '@/lib/utils/lang';
 
   let { translations, lang }: { translations: Record<string, string>; lang: string } = $props();
   const messages = $derived(getMessages(lang));
@@ -15,9 +15,12 @@
   {#each Object.entries(translations) as [lang, slug] (lang)}
     <a
       href={`/posts/${slug}`}
+      hreflang={lang}
+      {lang}
+      aria-label={getLanguageName(lang)}
       class="inline-flex items-center gap-1.5 px-2 py-1 round text-xs font-bold uppercase tracking-wide bg-background text-foreground hover:text-primary border border-border transition-colors no-underline"
     >
-      <span class="text-sm leading-none">{getLangFlag(lang)}</span>
+      <span class="text-sm leading-none" aria-hidden="true">{getLangFlag(lang)}</span>
       {lang.toUpperCase()}
     </a>
   {/each}

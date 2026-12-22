@@ -47,3 +47,12 @@ export const langToFlag: Record<string, string> = {
 export function getLangFlag(lang: string = 'en') {
   return langToFlag[lang.toLowerCase().split('-')[0]] || '🌐';
 }
+
+/** The name of a language in that language, such as "русский" for "ru", or the tag itself. */
+export function getLanguageName(lang: string) {
+  try {
+    return new Intl.DisplayNames([lang], { type: 'language' }).of(lang) ?? lang;
+  } catch {
+    return lang;
+  }
+}
