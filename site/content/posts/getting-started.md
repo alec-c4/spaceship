@@ -2,7 +2,7 @@
 title: 'Getting Started with Astro and Svelte'
 description: 'Learn how to build modern web applications with Astro and Svelte'
 pubDate: 2025-01-20
-tags: ['Astro', 'Svelte', 'Tutorial', 'Web Development', 'JavaScript']
+tags: ['astro', 'svelte', 'tutorial', 'Web Development', 'JavaScript']
 ---
 
 # Getting Started with Astro and Svelte

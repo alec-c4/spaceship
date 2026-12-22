@@ -57,3 +57,25 @@ Text.
     }
   );
 });
+
+test('stops the build when tags differ only in letter case and names both spellings', async (t) => {
+  const tagged = (tag: string) => `---
+title: Tagged ${tag}
+description: A post with a tag.
+pubDate: 2020-01-01
+tags: [${tag}]
+---
+Text.
+`;
+  await assert.rejects(
+    buildSite(t, tagged('Case-Twin'), undefined, {
+      'site/content/posts/case-twin.md': tagged('case-twin'),
+    }),
+    (error: Error & { stderr?: string }) => {
+      const output = `${error.message}\n${error.stderr ?? ''}`;
+      assert.match(output, /Case-Twin/);
+      assert.match(output, /case-twin/);
+      return true;
+    }
+  );
+});

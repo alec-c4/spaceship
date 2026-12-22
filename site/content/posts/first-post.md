@@ -2,7 +2,7 @@
 title: 'First Blog Post'
 description: 'This is my first blog post using Astro content collections'
 pubDate: 2025-01-15
-tags: ['Astro', 'Markdown', 'Blogging', 'Getting Started']
+tags: ['astro', 'Markdown', 'blogging', 'Getting Started']
 ---
 
 # Welcome to My Blog!
