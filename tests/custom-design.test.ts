@@ -135,3 +135,31 @@ const { site, lang, messages, hero, posts, projects, appearances } = Astro.props
   assert.equal(count(html, 'component-url="/_astro/SearchModal'), 1);
   assert.equal(count(html, '<header'), 1);
 });
+
+test('arranges the home page with a personal layout without duplicating shared parts', async (t) => {
+  const fixture = await buildSite(t, post, undefined, {
+    'site/layouts/Home.astro': `---
+import { Footer } from '@/design/components';
+import type { HomeLayoutProps } from '@/design/types';
+
+type Props = HomeLayoutProps;
+const { lang } = Astro.props;
+---
+<div data-personal-layout data-lang={lang}>
+  <main data-personal-main><slot /></main>
+  <Footer lang={lang} />
+</div>
+`,
+  });
+  const html = await readFile(path.join(fixture, 'dist/index.html'), 'utf8');
+  assert.ok(html.includes('<div data-personal-layout data-lang="en-US"><main data-personal-main>'));
+  assert.ok(html.includes('class="hero-content'), 'Missing the home page inside the layout');
+  assert.equal(count(html, '<header'), 0);
+  assert.equal(count(html, '<main'), 1);
+  assert.equal(count(html, '<footer'), 1);
+  assert.equal(count(html, 'component-url="/_astro/SearchModal'), 1);
+  assert.match(html, /rel="canonical" href="https:\/\/[^"]+\/"/);
+  const archive = await readFile(path.join(fixture, 'dist/posts/index.html'), 'utf8');
+  assert.ok(!archive.includes('data-personal-layout'), 'Home layout used outside the home page');
+  assert.equal(count(archive, '<header'), 1);
+});

@@ -34,3 +34,8 @@ export interface HomePageProps {
   projects: { all: ProjectSummary[]; selected: ProjectSummary[] };
   appearances: { all: AppearanceSummary[]; recent: AppearanceSummary[] };
 }
+
+/** Props of site/layouts/Home.astro. The home page is passed as the default slot. */
+export interface HomeLayoutProps {
+  lang: string;
+}

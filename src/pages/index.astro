@@ -1,11 +1,13 @@
 ---
-import Layout from '@/layouts/Layout.astro';
-import { HomePage } from '@/design/home';
+import Document from '@/layouts/Document.astro';
+import { HomeLayout, HomePage } from '@/design/home';
 import { getHomePageData } from '@/lib/home';
 
 const data = await getHomePageData();
 ---
 
-<Layout title={data.messages.welcome}>
-  <HomePage {...data} />
-</Layout>
+<Document title={data.messages.welcome}>
+  <HomeLayout lang={data.lang}>
+    <HomePage {...data} />
+  </HomeLayout>
+</Document>
