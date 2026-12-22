@@ -17,6 +17,21 @@ export const DESIGN_TEMPLATES = [
   },
   { name: 'layout', source: 'src/layouts/Home.astro', target: 'site/layouts/Home.astro' },
   { name: 'styles', source: 'src/styles/theme.css', target: 'site/theme.css' },
+  {
+    name: 'post',
+    source: 'src/components/PostPage.astro',
+    target: 'site/components/PostPage.astro',
+  },
+  {
+    name: 'archive',
+    source: 'src/components/PostArchive.astro',
+    target: 'site/components/PostArchive.astro',
+  },
+  {
+    name: 'tag',
+    source: 'src/components/TagArchive.astro',
+    target: 'site/components/TagArchive.astro',
+  },
 ] as const;
 
 export type DesignTemplateName = (typeof DESIGN_TEMPLATES)[number]['name'];

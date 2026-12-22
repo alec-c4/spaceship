@@ -205,6 +205,84 @@ const { lang } = Astro.props;
   assert.equal(count(archive, '<header'), 1);
 });
 
+test('renders personal post, blog and tag pages with typed data inside the engine page', async (t) => {
+  const fixture = await buildSite(t, post, undefined, {
+    'site/components/PostPage.astro': `---
+import type { PostPageProps } from '@/design/types';
+
+type Props = PostPageProps;
+const { post, messages, headings, url } = Astro.props;
+---
+<article data-personal-post data-slug={post.slug} data-url={url} data-lang={post.lang} data-read-time={post.readTime} data-headings={headings.length}>
+  <h1>{post.entry.data.title}</h1>
+  <p data-label>{messages.blog}</p>
+  <div data-body><slot /></div>
+</article>
+`,
+    'site/components/PostArchive.astro': `---
+import type { PostArchiveProps } from '@/design/types';
+
+type Props = PostArchiveProps;
+const { site, lang, messages, years, tags } = Astro.props;
+---
+<section data-personal-archive data-lang={lang} data-author={site.author}>
+  <h1>{messages.writing}</h1>
+  {years.map((group) => <ol data-year={group.year}>{group.posts.map((item) => <li data-url={item.url}>{item.entry.data.title}</li>)}</ol>)}
+  {tags.map((tag) => <a data-tag={tag.name} data-count={tag.count} href={tag.url}>{tag.name}</a>)}
+</section>
+`,
+    'site/components/TagArchive.astro': `---
+import type { TagArchiveProps } from '@/design/types';
+
+type Props = TagArchiveProps;
+const { lang, messages, tag, posts } = Astro.props;
+---
+<section data-personal-tag data-lang={lang} data-tag={tag}>
+  <h1>{messages.topic} {tag}</h1>
+  {posts.map((item) => <p data-url={item.url}>{item.entry.data.title}</p>)}
+</section>
+`,
+  });
+  const page = await readFile(path.join(fixture, 'dist/posts/design-fixture/index.html'), 'utf8');
+  assert.deepEqual(
+    captured(
+      page,
+      /data-personal-post data-slug="design-fixture" data-url="([^"]*)" data-lang="([^"]*)" data-read-time="([^"]*)" data-headings="0"/
+    ),
+    ['/posts/design-fixture/', SITE.lang, readTime]
+  );
+  assert.match(page, /<div data-body><p>Fixture content\.<\/p>/);
+  assert.ok(!page.includes('class="prose'), 'Engine post page left');
+  assert.deepEqual(captured(page, /<title>([^<]*)<\/title>/), [`Design fixture | ${SITE.title}`]);
+  assert.match(page, /property="og:type" content="article"/);
+  assert.equal(count(page, '<header'), 1);
+
+  const archive = await readFile(path.join(fixture, 'dist/posts/index.html'), 'utf8');
+  assert.deepEqual(
+    captured(archive, /data-personal-archive data-lang="([^"]*)" data-author="([^"]*)"/),
+    [SITE.lang, SITE.author]
+  );
+  assert.match(
+    archive,
+    /<ol data-year="2020"><li data-url="\/posts\/design-fixture">Design fixture</
+  );
+  assert.match(
+    archive,
+    /data-tag="design-fixture" data-count="1" href="\/posts\/tag\/design-fixture"/
+  );
+  assert.ok(!archive.includes('class="group relative -mx-4'), 'Engine blog page left');
+
+  const tag = await readFile(
+    path.join(fixture, 'dist/posts/tag/design-fixture/index.html'),
+    'utf8'
+  );
+  assert.deepEqual(captured(tag, /data-personal-tag data-lang="([^"]*)" data-tag="([^"]*)"/), [
+    SITE.lang,
+    'design-fixture',
+  ]);
+  assert.match(tag, /<p data-url="\/posts\/design-fixture">Design fixture<\/p>/);
+});
+
 test('uses the engine design and generates nothing when site/ has no design files', async (t) => {
   const removed = { 'site/components': null, 'site/layouts': null, 'site/theme.css': null };
   const fixture = await buildSite(t, post, undefined, removed);
@@ -223,7 +301,7 @@ test('resolves exactly the documented design entry points', async () => {
   const design = path.resolve(import.meta.dirname, '../src/design');
   const sources = (
     await Promise.all(
-      ['components.ts', 'home.ts', 'theme.ts'].map((file) =>
+      ['archive.ts', 'components.ts', 'home.ts', 'post-page.ts', 'theme.ts'].map((file) =>
         readFile(path.join(design, file), 'utf8')
       )
     )

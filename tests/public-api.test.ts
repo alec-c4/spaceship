@@ -10,8 +10,8 @@ const project = path.resolve(import.meta.dirname, '..');
 // names the engine keeps stable across updates.
 const PUBLIC_MODULES = [
   /^@\/config$/,
-  /^@\/design\/(components|helpers|types)$/,
-  /^@\/components\/(LanguageSelector|Search|ThemeToggle)\.svelte$/,
+  /^@\/design\/(components|helpers|post|types)$/,
+  /^@\/components\/(Breadcrumbs|Comments|LanguageSelector|Search|SocialShare|TableOfContents|ThemeToggle)\.svelte$/,
   /^@\/site-assets\//,
   /^astro:/,
 ];
