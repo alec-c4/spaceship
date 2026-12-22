@@ -18,6 +18,7 @@
     "test:e2e": "playwright test",
     "theme:init": "node scripts/theme.ts init",
     "theme:generate": "node scripts/theme.ts generate",
+    "theme:diff": "node scripts/theme.ts diff",
     "engine:update": "node scripts/engine-update.ts"
   },
   "dependencies": {

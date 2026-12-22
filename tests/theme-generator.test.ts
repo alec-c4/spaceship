@@ -155,3 +155,20 @@ test('exposes the generator only through explicit package scripts', async () => 
   const config = await readFile(path.join(project, 'astro.config.mjs'), 'utf8');
   assert.doesNotMatch(config, /scripts\/theme/);
 });
+
+test('diff reports which site design files differ from the engine defaults without changing them', async (t) => {
+  const root = await emptyProject(t);
+  await run(root, 'generate', 'header', 'footer');
+  const header = path.join(root, 'site/components/Header.astro');
+  await writeFile(header, `${await readFile(header, 'utf8')}<!-- personal -->\n`);
+  const before = await snapshot(root);
+
+  const result = await run(root, 'diff');
+
+  assert.equal(result.code, 0, result.stderr);
+  assert.match(result.stdout, /^differs {2}site\/components\/Header\.astro$/m);
+  assert.match(result.stdout, /^\+<!-- personal -->$/m);
+  assert.match(result.stdout, /^same {5}site\/components\/Footer\.astro$/m);
+  assert.doesNotMatch(result.stdout, /PostCard/);
+  assert.deepEqual(await snapshot(root), before);
+});
