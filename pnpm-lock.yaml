@@ -246,9 +246,6 @@ importers:
       satori:
         specifier: ^0.67.1
         version: 0.67.1
-      satori-html:
-        specifier: ^0.3.2
-        version: 0.3.2
       svelte:
         specifier: ^5.63.0
         version: 5.63.0(@typescript-eslint/types@8.76.0)
@@ -3204,9 +3201,6 @@ packages:
   sass-formatter@0.8.0:
     resolution: {integrity: sha512-Nf4eMGE2O5vnJG7KPCRyksWS9gVKSYoUWtPeMXRRxwZSPVQhSGtL602xVYS65LvMkHmkvKa7xpauF0+/5pPwrg==}
     hasBin: true
-
-  satori-html@0.3.2:
-    resolution: {integrity: sha512-wjTh14iqADFKDK80e51/98MplTGfxz2RmIzh0GqShlf4a67+BooLywF17TvJPD6phO0Hxm7Mf1N5LtRYvdkYRA==}
 
   satori@0.67.1:
     resolution: {integrity: sha512-i3DW4mMm7dBmHpMQHVztnhrrXZ5uBJVYToOJitUHHgCM1G3MMRVCb9FMvlX2H66TrhuBTOa7ETk7aHmpCokMLQ==}
@@ -6998,10 +6992,6 @@ snapshots:
   sass-formatter@0.8.0:
     dependencies:
       suf-log: 2.5.3
-
-  satori-html@0.3.2:
-    dependencies:
-      ultrahtml: 1.7.0
 
   satori@0.67.1:
     dependencies:
