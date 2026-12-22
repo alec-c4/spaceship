@@ -7,6 +7,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.5.1] - 2026-12-22
+
+### Fixed
+
+- A design test failed on sites whose own posts kept the test tag out of the 20 most used tags.
+
 ## [1.5.0] - 2026-12-22
 
 ### Added
@@ -359,7 +365,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/alec-c4/spaceship/compare/v1.5.0...HEAD
+[Unreleased]: https://github.com/alec-c4/spaceship/compare/v1.5.1...HEAD
+[1.5.1]: https://github.com/alec-c4/spaceship/compare/v1.5.0...v1.5.1
 [1.5.0]: https://github.com/alec-c4/spaceship/compare/v1.4.1...v1.5.0
 [1.4.1]: https://github.com/alec-c4/spaceship/compare/v1.4.0...v1.4.1
 [1.4.0]: https://github.com/alec-c4/spaceship/compare/v1.3.0...v1.4.0
