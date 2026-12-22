@@ -8,11 +8,15 @@ test.beforeEach(async ({ page }) => {
   );
 });
 
-test('disables control transitions and theme animations for reduced motion', async ({ page }) => {
+test('disables control transitions and theme animations for reduced motion', async ({
+  page,
+  browserName,
+}) => {
   await page.goto('/');
   const logo = page.locator('header a').first();
   await expect(logo).toHaveCSS('transition-duration', '0s');
-  await page.keyboard.press('Tab');
+  // Safari moves to links with Option+Tab; plain Tab only visits form controls.
+  await page.keyboard.press(browserName === 'webkit' ? 'Alt+Tab' : 'Tab');
   await expect(logo).toBeFocused();
   await expect(logo).toHaveCSS('outline-style', 'solid');
   await page
