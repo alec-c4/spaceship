@@ -5,6 +5,63 @@ Spaceship separates the engine from your site, in the same way a Rails applicati
 - `src/` is the engine. It contains the default design, which also serves as the template for your own files. An engine update replaces `src/`.
 - `site/` belongs to you: content, configuration, assets and your design. An engine update never touches it, and the generators never overwrite a file in it.
 
+Never edit files in `src/` to change the design: an engine update would replace your changes. Work only in `site/`.
+
+## Getting started
+
+1. Run `pnpm dev` and open the home page. Saving, creating or deleting a file below updates the page without a restart.
+2. Check that `site/components/HomePage.astro`, `site/layouts/Home.astro` and `site/theme.css` exist. A new site has them. A site created before these files existed gets them with `pnpm theme:init`, which never touches existing files.
+3. Pick the file for what you want to change:
+
+| I want to…                                                     | Edit                             | First run                       |
+| -------------------------------------------------------------- | -------------------------------- | ------------------------------- |
+| Change colors, fonts, page width, spacing, corners, shadows    | `site/theme.css`                 | —                               |
+| Rewrite the hero, reorder, remove or add home page sections    | `site/components/HomePage.astro` | —                               |
+| Change the home page width or where its header and footer go   | `site/layouts/Home.astro`        | —                               |
+| Change the header on every page (title, navigation, controls)  | `site/components/Header.astro`   | `pnpm theme:generate header`    |
+| Change the footer on every page                                | `site/components/Footer.astro`   | `pnpm theme:generate footer`    |
+| Change how a post looks in lists (home, archive and tag pages) | `site/components/PostCard.astro` | `pnpm theme:generate post-card` |
+| Change texts, links, counts and features                       | `site/config.ts`, `site/hero.md` | —                               |
+
+4. Before publishing, run `pnpm check` and `pnpm build`.
+
+To go back to the default design for one part, delete its file in `site/`: the engine default is used again. To start a file again from the current default, delete it and run its generator.
+
+### Examples
+
+Recolor the site and use a serif for headings, in `site/theme.css`:
+
+```css
+:root {
+  --color-primary: #1d4ed8;
+  --font-heading: 'Georgia', serif;
+}
+
+.dark {
+  --color-primary: #93c5fd;
+}
+```
+
+Show every project on the home page instead of a selection, in `site/components/HomePage.astro`: replace `projects.selected` with `projects.all`. To remove a section, delete its `<section>` block; to move one, move the block. Each section starts with a comment such as `{/* 4. Projects */}`.
+
+Split the page into your own components: create a file such as `site/components/Intro.astro` and import it with a relative path:
+
+```astro
+---
+import Intro from './Intro.astro';
+---
+
+<Intro text={hero.html} />
+```
+
+Use Tailwind classes freely in `site/`: the build scans these files and generates the classes they use. Prefer the token utilities such as `rounded-(--radius-card)` and `gap-(--section-gap)` so that `site/theme.css` keeps controlling them.
+
+### What stays in the engine
+
+- The `<head>`: SEO, canonical link, Open Graph and Twitter tags, RSS link, JSON-LD, analytics, fonts and the search dialog. Every page, yours included, gets them automatically.
+- Routes, content loading, draft and future post filtering, sorting and localization.
+- The frame of pages other than the home page. Posts, archives, tags, projects, appearances, the about page and the 404 page use your `Header`, `Footer`, `PostCard` and `site/theme.css`, but not your home page layout.
+
 ## Entry points
 
 The build looks for these files in `site/`. When one exists it replaces the engine default; when it is missing the engine default is used. The choice is made at build time, and only the files in this table take part. Other files in `site/components/` are ordinary components you can import from your own files.

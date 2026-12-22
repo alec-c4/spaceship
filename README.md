@@ -172,7 +172,7 @@ Comprehensive guides are available as blog posts in your installation:
 - **Creating Posts**: `site/content/posts/your-post.md`
 - **Adding Projects**: `site/content/projects/your-project.md`
 - **Customizing CTA**: Edit `site/cta.md`
-- **Changing the design**: Edit `site/components/HomePage.astro`, `site/layouts/Home.astro` and `site/theme.css`
+- **Changing the design**: Edit `site/components/HomePage.astro`, `site/layouts/Home.astro` and `site/theme.css`; see [Getting started](docs/custom-design.md#getting-started) for which file to edit
 - **Configuring Comments**: Get settings from [giscus.app](https://giscus.app)
 - **Analytics**: Add your GA4 ID to `site/config.ts`
 
