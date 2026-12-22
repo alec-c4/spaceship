@@ -3,12 +3,9 @@ import type { GetStaticPaths } from 'astro';
 import Layout from '@/layouts/Layout.astro';
 import { SITE } from '@/config';
 import { getMessages } from '@/lib/i18n';
-import { PostCard } from '@/design/components';
-import Breadcrumbs from '@/components/Breadcrumbs.svelte';
+import { TagArchive } from '@/design/archive';
 import { getBreadcrumbSchema } from '@/lib/schemas';
-import { getReadTime } from '@/lib/utils/readTime';
-import { getPostSlug } from '@/lib/utils/posts';
-import { getPosts } from '@/lib/content';
+import { getPosts, getPostSummary } from '@/lib/content';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
@@ -34,30 +31,5 @@ const schema = getBreadcrumbSchema([
 ---
 
 <Layout title={messages.tagged(tag)} description={messages.taggedDescription(tag)} schema={schema}>
-  <Breadcrumbs
-    lang={SITE.lang}
-    items={[
-      { name: messages.blog, href: '/posts' },
-      { name: `#${tag}`, href: '#' },
-    ]}
-  />
-
-  <div class="mb-10 sm:mb-12">
-    <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-foreground leading-[1.1]">
-      {messages.topic} <span class="text-primary">#{tag}</span>
-    </h1>
-    <p class="mt-3 text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
-      {messages.tagCollection(posts.length, tag)}
-    </p>
-  </div>
-
-  <div class="flex flex-col gap-3 sm:gap-4">
-    {posts.map((post) => (
-      <PostCard
-        post={post}
-        slug={getPostSlug(post)}
-        readTime={getReadTime(post.body || '', post.data.lang)}
-      />
-    ))}
-  </div>
+  <TagArchive lang={SITE.lang} {messages} {tag} posts={posts.map(getPostSummary)} />
 </Layout>

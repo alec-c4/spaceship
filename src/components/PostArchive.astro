@@ -1,0 +1,69 @@
+---
+import { PostCard } from '@/design/components';
+import { getLocale } from '@/design/helpers';
+import type { PostArchiveProps } from '@/design/types';
+import Breadcrumbs from '@/components/Breadcrumbs.svelte';
+
+type Props = PostArchiveProps;
+
+const { site, lang, messages, years, tags } = Astro.props;
+---
+
+<Breadcrumbs {lang} items={[{ name: messages.blog, href: '/posts' }]} />
+
+<div class="mb-10 sm:mb-12">
+  <h1 class="text-3xl sm:text-4xl lg:text-5xl font-black tracking-tight text-foreground leading-[1.1]">
+    {messages.writing}
+  </h1>
+  <p class="mt-3 text-base sm:text-lg text-muted-foreground max-w-2xl leading-relaxed">
+    {site.blogDescription}
+  </p>
+</div>
+
+<div class="flex flex-col lg:flex-row gap-10 lg:gap-12">
+  <!-- Main Content: Posts -->
+  <div class="flex-1 min-w-0">
+    <div class="flex flex-col gap-12 lg:gap-14">
+      {years.map(({ year, posts }) => (
+        <section class="flex flex-col gap-6">
+          <div class="flex items-center gap-6">
+            <h2 class="text-xs font-black uppercase tracking-[0.25em] text-muted-foreground opacity-80 shrink-0">
+              {year}
+            </h2>
+            <div class="h-px flex-1 bg-border opacity-60" />
+          </div>
+          <div class="flex flex-col gap-3 sm:gap-4">
+            {posts.map((post) => (
+              <PostCard post={post.entry} slug={post.slug} readTime={post.readTime} />
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+  </div>
+
+  <!-- Sidebar: Tags -->
+  <aside class="lg:w-64 flex-shrink-0">
+    <div class="lg:sticky lg:top-24">
+      <!-- Tags Cloud -->
+      <div class="p-5 rounded-xl bg-secondary/30 border border-border/50">
+        <h3 class="text-xs font-bold uppercase tracking-widest text-muted-foreground mb-4">
+          {messages.popularTopics}
+        </h3>
+        <div class="flex flex-wrap gap-2">
+          {tags.map(({ name: tag, count, url }) => (
+            <a
+              href={url}
+              class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-background border border-border hover:bg-accent hover:border-primary/50 transition-all no-underline group"
+            >
+              <span class="text-foreground group-hover:text-primary transition-colors">{tag}</span>
+              <span class="text-muted-foreground text-xs">
+                ({new Intl.NumberFormat(getLocale(lang)).format(count)})
+              </span>
+            </a>
+          ))}
+        </div>
+      </div>
+    </div>
+  </aside>
+</div>

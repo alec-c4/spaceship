@@ -1,19 +1,17 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { SITE } from '@/config';
-import type { HomePageProps, PostSummary, ProjectSummary } from '@/design/types';
+import type { HomePageProps, ProjectSummary } from '@/design/types';
 import { getMessages } from '@/lib/i18n';
 import { parseMarkdown } from '@/lib/simple-markdown';
 import {
   getAppearances,
   getPosts,
-  getPostUrl,
+  getPostSummary,
   getProjects,
   getProjectUrl,
   isExternalProject,
 } from '@/lib/content';
-import { getPostSlug } from '@/lib/utils/posts';
-import { getReadTime } from '@/lib/utils/readTime';
 
 const RECENT_APPEARANCES = 3;
 
@@ -33,16 +31,7 @@ function getHeroHtml(messages: HomePageProps['messages']) {
 export async function getHomePageData(): Promise<HomePageProps> {
   const messages = getMessages(SITE.lang);
 
-  const posts: PostSummary[] = (await getPosts()).map((entry) => {
-    const slug = getPostSlug(entry);
-    return {
-      entry,
-      slug,
-      url: getPostUrl(entry),
-      lang: entry.data.lang,
-      readTime: getReadTime(entry.body || '', entry.data.lang),
-    };
-  });
+  const posts = (await getPosts()).map(getPostSummary);
 
   const projects: ProjectSummary[] = (await getProjects()).map((entry) => ({
     entry,

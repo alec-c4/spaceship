@@ -1,5 +1,7 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import type { PostSummary } from '@/design/types';
 import { getPostSlug, getPublishedPosts } from '@/lib/utils/posts';
+import { getReadTime } from '@/lib/utils/readTime';
 
 /** Published posts, newest first. Drafts and future posts are left out of production builds. */
 export async function getPosts() {
@@ -10,6 +12,17 @@ export async function getPosts() {
 
 export function getPostUrl(post: CollectionEntry<'posts'>) {
   return `/posts/${getPostSlug(post)}`;
+}
+
+/** A post with the values the engine resolves for it. */
+export function getPostSummary(entry: CollectionEntry<'posts'>): PostSummary {
+  return {
+    entry,
+    slug: getPostSlug(entry),
+    url: getPostUrl(entry),
+    lang: entry.data.lang,
+    readTime: getReadTime(entry.body || '', entry.data.lang),
+  };
 }
 
 /** Projects in their `order`. */
