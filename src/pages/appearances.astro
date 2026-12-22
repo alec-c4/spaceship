@@ -4,13 +4,13 @@ import { SITE } from '@/config';
 import { getMessages } from '@/lib/i18n';
 
 const messages = getMessages(SITE.lang);
-import { getCollection } from 'astro:content';
+import { getAppearances } from '@/lib/content';
 import { formatDate } from '@/lib/utils/date';
 import Breadcrumbs from '@/components/Breadcrumbs.svelte';
 
 import { getLangFlag } from '@/lib/utils/lang';
 
-const appearances = await getCollection('appearances');
+const appearances = await getAppearances();
 
 const appearancesByYear = appearances.reduce(
   (acc, item) => {

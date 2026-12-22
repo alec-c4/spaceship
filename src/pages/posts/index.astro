@@ -4,7 +4,8 @@ import { getLocale, getMessages } from '@/lib/i18n';
 import { PostCard } from '@/design/components';
 import Breadcrumbs from '@/components/Breadcrumbs.svelte';
 import { getReadTime } from '@/lib/utils/readTime';
-import { getPublishedPosts, getPostSlug } from '@/lib/utils/posts';
+import { getPostSlug } from '@/lib/utils/posts';
+import { getPosts } from '@/lib/content';
 import { SITE } from '@/config';
 import { getBreadcrumbSchema } from '@/lib/schemas';
 
@@ -13,9 +14,7 @@ const schema = getBreadcrumbSchema([
   { name: messages.blog, url: new URL('/posts', Astro.site).toString() },
 ]);
 
-const posts = (await getPublishedPosts()).sort(
-  (a, b) => b.data.pubDate.valueOf() - a.data.pubDate.valueOf()
-);
+const posts = await getPosts();
 
 // Group posts by year
 const groupedPosts = posts.reduce(

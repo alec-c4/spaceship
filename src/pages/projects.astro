@@ -3,7 +3,7 @@ import Layout from '@/layouts/Layout.astro';
 import { getMessages } from '@/lib/i18n';
 
 const messages = getMessages(SITE.lang);
-import { getCollection } from 'astro:content';
+import { getProjects, getProjectUrl, isExternalProject } from '@/lib/content';
 import Breadcrumbs from '@/components/Breadcrumbs.svelte';
 import { SITE } from '@/config';
 import { getBreadcrumbSchema } from '@/lib/schemas';
@@ -12,7 +12,7 @@ const schema = getBreadcrumbSchema([
   { name: messages.projects, url: new URL('/projects', Astro.site).toString() },
 ]);
 
-const projects = (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+const projects = await getProjects();
 ---
 
 <Layout title={messages.projects} description={SITE.projectsDescription} schema={schema}>
@@ -29,9 +29,8 @@ const projects = (await getCollection('projects')).sort((a, b) => a.data.order -
 
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
     {projects.map((project) => {
-      const isExternal = project.data.directLink && !!project.data.link;
-      const projectUrl =
-        isExternal && project.data.link ? project.data.link : `/projects/${project.id}`;
+      const isExternal = isExternalProject(project);
+      const projectUrl = getProjectUrl(project);
       const target = isExternal ? '_blank' : '_self';
 
       return (

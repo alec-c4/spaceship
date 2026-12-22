@@ -7,16 +7,15 @@ import { PostCard } from '@/design/components';
 import Breadcrumbs from '@/components/Breadcrumbs.svelte';
 import { getBreadcrumbSchema } from '@/lib/schemas';
 import { getReadTime } from '@/lib/utils/readTime';
-import { getPublishedPosts, getPostSlug } from '@/lib/utils/posts';
+import { getPostSlug } from '@/lib/utils/posts';
+import { getPosts } from '@/lib/content';
 
 export const getStaticPaths = (async () => {
-  const posts = await getPublishedPosts();
+  const posts = await getPosts();
   const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags || [])));
 
   return allTags.map((tag) => {
-    const filteredPosts = posts
-      .filter((post) => post.data.tags?.includes(tag))
-      .sort((a, b) => b.data.pubDate.getTime() - a.data.pubDate.getTime());
+    const filteredPosts = posts.filter((post) => post.data.tags?.includes(tag));
 
     return {
       params: { tag },

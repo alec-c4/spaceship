@@ -4,16 +4,16 @@ import { SITE } from '@/config';
 import { getMessages } from '@/lib/i18n';
 
 const messages = getMessages(SITE.lang);
-import { render, getCollection, type CollectionEntry } from 'astro:content';
+import { render, type CollectionEntry } from 'astro:content';
+import { getProjects, isExternalProject } from '@/lib/content';
 import Breadcrumbs from '@/components/Breadcrumbs.svelte';
 import SocialShare from '@/components/SocialShare.svelte';
 import { getBreadcrumbSchema } from '@/lib/schemas';
 
 export async function getStaticPaths() {
-  const projects = await getCollection('projects');
-  // Only generate pages for projects without directLink or where directLink is false, or if link is missing
+  const projects = await getProjects();
   return projects
-    .filter((project) => !project.data.directLink || !project.data.link)
+    .filter((project) => !isExternalProject(project))
     .map((project: CollectionEntry<'projects'>) => ({
       params: { slug: project.id },
       props: project,
