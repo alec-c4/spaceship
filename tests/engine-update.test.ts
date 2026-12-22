@@ -1,0 +1,352 @@
+import assert from 'node:assert/strict';
+import { execFileSync, spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { test, type TestContext } from 'node:test';
+
+const script = path.resolve(import.meta.dirname, '../scripts/engine-update.ts');
+
+// Isolate the temporary repositories from the user's git configuration and hooks.
+const env = {
+  ...process.env,
+  GIT_CONFIG_GLOBAL: '/dev/null',
+  GIT_CONFIG_NOSYSTEM: '1',
+  GIT_AUTHOR_NAME: 'Test',
+  GIT_AUTHOR_EMAIL: 'test@example.test',
+  GIT_COMMITTER_NAME: 'Test',
+  GIT_COMMITTER_EMAIL: 'test@example.test',
+};
+
+function git(cwd: string, ...args: string[]) {
+  return execFileSync('git', args, { cwd, env, encoding: 'utf8' }).trim();
+}
+
+async function write(root: string, files: Record<string, string | null>) {
+  for (const [name, content] of Object.entries(files)) {
+    const file = path.join(root, name);
+    if (content === null) {
+      await rm(file, { force: true });
+    } else {
+      await mkdir(path.dirname(file), { recursive: true });
+      await writeFile(file, content);
+    }
+  }
+}
+
+function read(root: string, name: string) {
+  return readFile(path.join(root, name), 'utf8');
+}
+
+function commit(root: string, message: string) {
+  git(root, 'add', '-A');
+  git(root, 'commit', '-q', '--no-verify', '-m', message);
+  return git(root, 'rev-parse', 'HEAD');
+}
+
+const ENGINE_V1 = {
+  'src/engine.ts': 'export const version = 1;\n\nexport const name = "engine";\n',
+  'package.json': '{\n  "name": "spaceship",\n  "dependencies": {\n    "astro": "1.0.0"\n  }\n}\n',
+  'pnpm-lock.yaml': 'lock: v1\n',
+  'site/config.ts': 'export const SITE = { title: "Demo" };\n',
+  'site/content/posts/demo.md': 'Demo post v1\n',
+};
+
+/** An upstream engine repository and a site started from its first version without its history. */
+async function setup(t: TestContext) {
+  const root = await mkdtemp(path.join(tmpdir(), 'spaceship-update-'));
+  t.after(() => rm(root, { recursive: true, force: true }));
+  const upstream = path.join(root, 'upstream');
+  const site = path.join(root, 'site');
+  await mkdir(upstream);
+  await mkdir(site);
+  git(upstream, 'init', '-q', '-b', 'master');
+  await write(upstream, ENGINE_V1);
+  const v1 = commit(upstream, 'v1');
+
+  git(site, 'init', '-q', '-b', 'master');
+  await write(site, {
+    ...ENGINE_V1,
+    'site/config.ts': 'export const SITE = { title: "Mine" };\n',
+    'site/content/posts/demo.md': null,
+    'site/content/posts/mine.md': 'My post\n',
+    'site/engine.json': `{ "ref": "${v1}" }\n`,
+  });
+  commit(site, 'my site');
+  git(site, 'remote', 'add', 'upstream', upstream);
+
+  return {
+    upstream,
+    site,
+    v1,
+    async release(files: Record<string, string | null>, message = 'v2') {
+      await write(upstream, files);
+      const sha = commit(upstream, message);
+      git(site, 'fetch', '-q', 'upstream');
+      return sha;
+    },
+    update(...args: string[]) {
+      return spawnSync(process.execPath, [script, ...args], { cwd: site, env, encoding: 'utf8' });
+    },
+  };
+}
+
+test('applies engine changes from upstream and leaves the site content alone', async (t) => {
+  const { site, release, update } = await setup(t);
+  const v2 = await release({
+    'src/engine.ts': 'export const version = 2;\n\nexport const name = "engine";\n',
+    'src/added.ts': 'export const added = true;\n',
+    'site/content/posts/demo.md': 'Demo post v2\n',
+    'site/config.ts': 'export const SITE = { title: "Demo v2" };\n',
+  });
+
+  const result = update();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await read(site, 'src/engine.ts'), /version = 2/);
+  assert.equal(await read(site, 'src/added.ts'), 'export const added = true;\n');
+  assert.equal(await read(site, 'site/config.ts'), 'export const SITE = { title: "Mine" };\n');
+  await assert.rejects(read(site, 'site/content/posts/demo.md'));
+  assert.equal(JSON.parse(await read(site, 'site/engine.json')).ref, v2);
+});
+
+test('keeps the site changes to engine files that upstream did not touch', async (t) => {
+  const { site, release, update } = await setup(t);
+  await write(site, {
+    'src/engine.ts': 'export const version = 1;\n\nexport const name = "mine";\n',
+  });
+  commit(site, 'customize the engine');
+  await release({
+    'src/engine.ts': 'export const version = 2;\n\nexport const name = "engine";\n',
+  });
+
+  const result = update();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    await read(site, 'src/engine.ts'),
+    'export const version = 2;\n\nexport const name = "mine";\n'
+  );
+});
+
+test('reports conflicting engine changes with their files and a stable code', async (t) => {
+  const { site, release, update } = await setup(t);
+  await write(site, {
+    'src/engine.ts': 'export const version = 100;\n\nexport const name = "engine";\n',
+  });
+  commit(site, 'customize the engine');
+  const v2 = await release({
+    'src/engine.ts': 'export const version = 2;\n\nexport const name = "engine";\n',
+  });
+
+  const result = update();
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /^CONFLICTS: /m);
+  assert.match(result.stderr, /src\/engine\.ts/);
+  assert.match(await read(site, 'src/engine.ts'), /<<<<<<<[\s\S]*version = 100[\s\S]*version = 2/);
+  assert.equal(JSON.parse(await read(site, 'site/engine.json')).ref, v2);
+});
+
+test('refuses to start while the site has uncommitted changes', async (t) => {
+  const { site, v1, release, update } = await setup(t);
+  await release({ 'src/engine.ts': 'export const version = 2;\n' });
+  await write(site, { 'site/content/posts/draft.md': 'Unsaved work\n' });
+
+  const result = update();
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /^DIRTY_WORKTREE: /m);
+  assert.match(await read(site, 'src/engine.ts'), /version = 1/);
+  assert.equal(JSON.parse(await read(site, 'site/engine.json')).ref, v1);
+});
+
+test('asks for the base version when the site has no record and no shared history', async (t) => {
+  const { site, release, update } = await setup(t);
+  await write(site, { 'site/engine.json': null });
+  commit(site, 'forget the engine version');
+  await release({ 'src/engine.ts': 'export const version = 2;\n' });
+
+  const result = update();
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /^ENGINE_BASE_UNKNOWN: .*--base/m);
+  assert.match(await read(site, 'src/engine.ts'), /version = 1/);
+});
+
+test('updates from the base version given on the command line', async (t) => {
+  const { site, v1, release, update } = await setup(t);
+  await write(site, { 'site/engine.json': null });
+  commit(site, 'forget the engine version');
+  const v2 = await release({ 'src/engine.ts': 'export const version = 2;\n' });
+
+  const result = update('--base', v1);
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await read(site, 'src/engine.ts'), /version = 2/);
+  assert.equal(JSON.parse(await read(site, 'site/engine.json')).ref, v2);
+});
+
+test('finds the base version in the history of a site cloned from upstream', async (t) => {
+  const { upstream, release } = await setup(t);
+  const clone = path.join(path.dirname(upstream), 'clone');
+  git(path.dirname(upstream), 'clone', '-q', '-o', 'upstream', upstream, clone);
+  await write(clone, { 'site/content/posts/mine.md': 'My post\n' });
+  commit(clone, 'my site');
+  const v2 = await release({ 'src/engine.ts': 'export const version = 2;\n' });
+  git(clone, 'fetch', '-q', 'upstream');
+
+  const result = spawnSync(process.execPath, [script], { cwd: clone, env, encoding: 'utf8' });
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await read(clone, 'src/engine.ts'), /version = 2/);
+  assert.equal(JSON.parse(await read(clone, 'site/engine.json')).ref, v2);
+});
+
+test('reports an engine that is already up to date and changes nothing', async (t) => {
+  const { site, update } = await setup(t);
+  git(site, 'fetch', '-q', 'upstream');
+  const before = await read(site, 'site/engine.json');
+
+  const result = update();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, /up to date/i);
+  assert.equal(await read(site, 'site/engine.json'), before);
+  assert.equal(git(site, 'status', '--porcelain'), '');
+});
+
+test('rejects an unknown version and malformed arguments with stable codes', async (t) => {
+  const { update } = await setup(t);
+  const unknown = update('upstream/no-such-branch');
+  assert.equal(unknown.status, 2);
+  assert.match(unknown.stderr, /^UNKNOWN_REF: .*no-such-branch/m);
+
+  for (const args of [['--base'], ['a', 'b'], ['--force']]) {
+    const result = update(...args);
+    assert.equal(result.status, 2, args.join(' '));
+    assert.match(result.stderr, /^USAGE: /m);
+  }
+});
+
+const PACKAGE_V2 = '{\n  "name": "spaceship",\n  "dependencies": {\n    "astro": "2.0.0"\n  }\n}\n';
+
+test('takes the upstream lockfile when the site adds no dependencies of its own', async (t) => {
+  const { site, release, update } = await setup(t);
+  await release({ 'package.json': PACKAGE_V2, 'pnpm-lock.yaml': 'lock: v2\n' });
+
+  const result = update();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(await read(site, 'package.json'), PACKAGE_V2);
+  assert.equal(await read(site, 'pnpm-lock.yaml'), 'lock: v2\n');
+});
+
+test('keeps the dependencies a site added and asks to refresh the lockfile', async (t) => {
+  const { site, release, update } = await setup(t);
+  await write(site, {
+    'package.json':
+      '{\n  "name": "spaceship",\n  "dependencies": {\n    "astro": "1.0.0",\n    "sharp": "1.0.0"\n  }\n}\n',
+    'pnpm-lock.yaml': 'lock: mine\n',
+  });
+  commit(site, 'add sharp');
+  await release({ 'package.json': PACKAGE_V2, 'pnpm-lock.yaml': 'lock: v2\n' });
+
+  const result = update();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.equal(
+    await read(site, 'package.json'),
+    '{\n  "name": "spaceship",\n  "dependencies": {\n    "astro": "2.0.0",\n    "sharp": "1.0.0"\n  }\n}\n'
+  );
+  assert.equal(await read(site, 'pnpm-lock.yaml'), 'lock: mine\n');
+  assert.match(result.stdout, /pnpm install/);
+});
+
+test('names package settings that both the site and upstream changed differently', async (t) => {
+  const { site, release, update } = await setup(t);
+  await write(site, {
+    'package.json':
+      '{\n  "name": "spaceship",\n  "dependencies": {\n    "astro": "1.5.0"\n  }\n}\n',
+  });
+  commit(site, 'pin astro');
+  await release({ 'package.json': PACKAGE_V2, 'pnpm-lock.yaml': 'lock: v2\n' });
+
+  const result = update();
+
+  assert.equal(result.status, 1);
+  assert.match(result.stderr, /^CONFLICTS: .*package\.json dependencies\.astro/m);
+  assert.equal(await read(site, 'package.json'), PACKAGE_V2);
+});
+
+test('runs only when the site calls it explicitly', async () => {
+  const project = path.resolve(import.meta.dirname, '..');
+  const { scripts } = JSON.parse(await readFile(path.join(project, 'package.json'), 'utf8'));
+  assert.equal(scripts['engine:update'], 'node scripts/engine-update.ts');
+  for (const [name, command] of Object.entries<string>(scripts)) {
+    if (name === 'engine:update') continue;
+    assert.doesNotMatch(command, /engine-update|engine:update/, `${name} runs the update`);
+  }
+});
+
+test('lists the updated files and the next steps', async (t) => {
+  const { release, update, v1 } = await setup(t);
+  const v2 = await release({ 'src/added.ts': 'export const added = true;\n' });
+
+  const result = update();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(result.stdout, new RegExp(`${v1.slice(0, 12)}.*${v2.slice(0, 12)}`));
+  assert.match(result.stdout, /src\/added\.ts/);
+  assert.match(result.stdout, /pnpm install[\s\S]*pnpm check[\s\S]*pnpm test/);
+});
+
+test('records a release tag when it updates the site to one', async (t) => {
+  const { upstream, site, v1, release, update } = await setup(t);
+  git(upstream, 'tag', 'v1.0.0', v1);
+  await write(site, { 'site/engine.json': '{ "ref": "v1.0.0" }\n' });
+  commit(site, 'record the release');
+  await release({ 'src/engine.ts': 'export const version = 2;\n' });
+  git(upstream, 'tag', 'v2.0.0');
+  git(site, 'fetch', '-q', '--tags', 'upstream');
+
+  const result = update('v2.0.0');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await read(site, 'src/engine.ts'), /version = 2/);
+  assert.equal(JSON.parse(await read(site, 'site/engine.json')).ref, 'v2.0.0');
+});
+
+test('records the release of the engine that the package declares', async () => {
+  const project = path.resolve(import.meta.dirname, '..');
+  const { version } = JSON.parse(await readFile(path.join(project, 'package.json'), 'utf8'));
+  const { ref } = JSON.parse(await readFile(path.join(project, 'site/engine.json'), 'utf8'));
+  // A site updated from a branch records a commit instead; only release tags must match.
+  if (/^v\d/.test(ref)) assert.equal(ref, `v${version}`);
+});
+
+test('skips engine files the site deleted and reports them', async (t) => {
+  const { site, release, update } = await setup(t);
+  await write(site, { 'src/removed.ts': 'export const removed = 1;\n' });
+  commit(site, 'add a file that will be removed');
+  // The engine ships src/removed.ts, which this site then deletes.
+  await release({ 'src/removed.ts': 'export const removed = 1;\n' }, 'ship removed');
+  git(site, 'fetch', '-q', 'upstream');
+  await write(site, {
+    'site/engine.json': `{ "ref": "${git(site, 'rev-parse', 'upstream/master')}" }\n`,
+  });
+  await write(site, { 'src/removed.ts': null });
+  commit(site, 'delete an engine file');
+  await release({
+    'src/removed.ts': 'export const removed = 2;\n',
+    'src/engine.ts': 'export const version = 2;\n',
+  });
+
+  const result = update();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await read(site, 'src/engine.ts'), /version = 2/);
+  await assert.rejects(read(site, 'src/removed.ts'));
+  assert.match(result.stdout, /src\/removed\.ts/);
+  assert.match(result.stdout, /deleted/i);
+});

@@ -17,7 +17,8 @@
     "test": "node --test tests/*.test.ts",
     "test:e2e": "playwright test",
     "theme:init": "node scripts/theme.ts init",
-    "theme:generate": "node scripts/theme.ts generate"
+    "theme:generate": "node scripts/theme.ts generate",
+    "engine:update": "node scripts/engine-update.ts"
   },
   "dependencies": {
     "@astrojs/markdown-remark": "^7.4.0",
