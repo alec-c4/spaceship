@@ -2,7 +2,7 @@
 
 A Spaceship site has two parts:
 
-- **The engine**: `src/`, `scripts/`, `tests/`, `docs/` and the root configuration files. Updates replace it.
+- **The engine**: `src/`, `scripts/`, `tests/`, `docs/`, the root configuration files and the CI and Dependabot settings in `.github/`. Updates replace it. Other workflows in `.github/workflows/`, such as a deploy, are yours.
 - **Your site**: everything in `site/`, namely posts, projects, pages, assets, `site/config.ts`, your design files and `site/engine.json`. Updates never touch it.
 
 `pnpm engine:update` brings the changes of a newer engine into your project and leaves `site/` alone. Do not use `git merge upstream/master` instead: it would also bring the template's demo posts and settings into `site/`.

@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - CI checks every branch, and the browser tests run in Chrome, Firefox and WebKit.
 - Minor and patch updates from Dependabot merge on their own once CI passes.
+- `pnpm engine:update` also updates `.github/dependabot.yml` and the Dependabot auto-merge workflow.
 
 ### Fixed
 
