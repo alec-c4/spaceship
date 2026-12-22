@@ -11,12 +11,16 @@ import { getReadTime } from '@/lib/utils/readTime';
 const RECENT_APPEARANCES = 3;
 
 function getHeroHtml(messages: HomePageProps['messages']) {
+  let markdown: string;
   try {
-    const markdown = readFileSync(join(process.cwd(), SITE.hero.filePath), 'utf-8');
-    return parseMarkdown(markdown.replaceAll('{author}', SITE.author));
-  } catch {
+    markdown = readFileSync(join(process.cwd(), SITE.hero.filePath), 'utf-8');
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'ENOENT') {
+      throw new Error(`Cannot read the hero file ${SITE.hero.filePath}`, { cause: error });
+    }
     return `<h1>${messages.introduction(SITE.author)}</h1><p>${SITE.homeHeroDescription}</p>`;
   }
+  return parseMarkdown(markdown.replaceAll('{author}', SITE.author));
 }
 
 export async function getHomePageData(): Promise<HomePageProps> {

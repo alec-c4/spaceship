@@ -45,3 +45,19 @@ test('replaces every author placeholder in the hero', async (t) => {
   assert.doesNotMatch(html, /\{author\}/);
   assert.match(html, new RegExp(`Written by ${author}\\.`));
 });
+
+test('falls back to a localized introduction when the hero file is missing', async (t) => {
+  const html = await buildHome(t, { 'site/hero.md': null });
+  assert.match(html, /class="hero-content[^>]*><h1>/);
+});
+
+test('stops the build when the hero file cannot be read', async (t) => {
+  await assert.rejects(
+    buildHome(t, {
+      'site/config.ts': await siteConfig((config) =>
+        config.replace("filePath: 'site/hero.md'", "filePath: 'site/content'")
+      ),
+    }),
+    /site\/content/
+  );
+});
