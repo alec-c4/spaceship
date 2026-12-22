@@ -147,3 +147,16 @@ test('keeps composition keystrokes in the search field', async ({ page }) => {
   await expect(input).toBeFocused();
   await expect(page).toHaveURL('/');
 });
+
+test('fits the search controls on a narrow screen', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  await page.getByRole('button', { name: 'Search', exact: true }).last().click();
+  const dialog = page.getByRole('dialog', { name: 'Search', exact: true });
+  const size = await dialog.evaluate((element) => ({
+    width: element.clientWidth,
+    content: element.scrollWidth,
+  }));
+  expect(size.content).toBeLessThanOrEqual(size.width);
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeVisible();
+});
