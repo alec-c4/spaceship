@@ -10,6 +10,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
  */
 export async function getPublishedPosts(): Promise<CollectionEntry<'posts'>[]> {
   const posts = await getCollection('posts');
+  assertUniqueSlugs(posts);
 
   // In development, show all posts including drafts and future-dated ones
   if (import.meta.env.DEV) {
@@ -41,4 +42,17 @@ export function getPostSlug(post: CollectionEntry<'posts'>): string {
 
   const date = post.data.pubDate.toISOString().split('T')[0];
   return `${date}-${post.id}`;
+}
+
+function assertUniqueSlugs(posts: CollectionEntry<'posts'>[]) {
+  const files = new Map<string, string[]>();
+  for (const post of posts) {
+    const slug = getPostSlug(post);
+    files.set(slug, [...(files.get(slug) ?? []), post.filePath ?? post.id]);
+  }
+  for (const [slug, paths] of files) {
+    if (paths.length > 1) {
+      throw new Error(`Posts share the slug "${slug}": ${paths.join(', ')}`);
+    }
+  }
 }

@@ -2,12 +2,15 @@ import { defineCollection } from 'astro:content';
 import { z } from 'zod';
 import { SITE } from '@/config';
 import { glob } from 'astro/loaders';
+import { withUniqueIds } from '@/lib/content-loader';
 
 const posts = defineCollection({
-  loader: glob({
-    pattern: ['**/*.{md,mdx}', '!**/_*'],
-    base: './site/content/posts',
-  }),
+  loader: withUniqueIds(
+    glob({
+      pattern: ['**/*.{md,mdx}', '!**/_*'],
+      base: './site/content/posts',
+    })
+  ),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -33,10 +36,12 @@ const posts = defineCollection({
 });
 
 const projects = defineCollection({
-  loader: glob({
-    pattern: ['**/*.{md,mdx}', '!**/_*'],
-    base: './site/content/projects',
-  }),
+  loader: withUniqueIds(
+    glob({
+      pattern: ['**/*.{md,mdx}', '!**/_*'],
+      base: './site/content/projects',
+    })
+  ),
   schema: z.object({
     title: z.string(),
     description: z.string(),
@@ -51,10 +56,12 @@ const projects = defineCollection({
 });
 
 const appearances = defineCollection({
-  loader: glob({
-    pattern: ['**/*.{md,mdx}', '!**/_*'],
-    base: './site/content/appearances',
-  }),
+  loader: withUniqueIds(
+    glob({
+      pattern: ['**/*.{md,mdx}', '!**/_*'],
+      base: './site/content/appearances',
+    })
+  ),
   schema: z.object({
     title: z.string(),
     event: z.string(),
@@ -69,10 +76,12 @@ const appearances = defineCollection({
 });
 
 const about = defineCollection({
-  loader: glob({
-    pattern: ['**/*.{md,mdx}', '!**/_*'],
-    base: './site/content/about',
-  }),
+  loader: withUniqueIds(
+    glob({
+      pattern: ['**/*.{md,mdx}', '!**/_*'],
+      base: './site/content/about',
+    })
+  ),
   schema: z.object({
     title: z.string(),
   }),
