@@ -32,6 +32,7 @@ export const GET: APIRoute = async ({ props }) => {
       timeZone: 'UTC',
     }),
     fontFamily,
+    colors: SITE.ogImageColors,
   });
 
   const svg = await satori(markup, {

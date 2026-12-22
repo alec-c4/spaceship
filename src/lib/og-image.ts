@@ -4,6 +4,7 @@ export interface OgImageText {
   website: string;
   date: string;
   fontFamily: string;
+  colors: { background: string; title: [string, string]; text: string; muted: string };
 }
 
 interface OgElement {
@@ -28,6 +29,7 @@ export function getOgImageMarkup({
   website,
   date,
   fontFamily,
+  colors,
 }: OgImageText): OgElement {
   return element(
     'div',
@@ -43,7 +45,7 @@ export function getOgImageMarkup({
           flexDirection: 'column',
           alignItems: 'center',
           justifyContent: 'center',
-          backgroundColor: '#0d1117',
+          backgroundColor: colors.background,
           color: '#fff',
           fontFamily,
           padding: '40px',
@@ -55,7 +57,7 @@ export function getOgImageMarkup({
             {
               fontSize: '64px',
               fontWeight: '700',
-              backgroundImage: 'linear-gradient(to right, #c4b5fd, #a78bfa)',
+              backgroundImage: `linear-gradient(to right, ${colors.title[0]}, ${colors.title[1]})`,
               backgroundClip: 'text',
               color: 'transparent',
               marginBottom: '24px',
@@ -63,7 +65,7 @@ export function getOgImageMarkup({
             },
             title
           ),
-          element('div', { fontSize: '32px', color: '#9ca3af' }, description),
+          element('div', { fontSize: '32px', color: colors.text }, description),
           element(
             'div',
             {
@@ -71,7 +73,7 @@ export function getOgImageMarkup({
               alignItems: 'center',
               marginTop: '48px',
               fontSize: '24px',
-              color: '#6b7280',
+              color: colors.muted,
             },
             [
               element('span', { marginRight: '16px' }, website),

@@ -97,3 +97,12 @@ test('stops the build with the invalid settings of the site configuration', asyn
     }
   );
 });
+
+test('keeps the Open Graph image colors of earlier versions by default', () => {
+  assert.deepEqual(parseSiteConfig(required).ogImageColors, {
+    background: '#0d1117',
+    title: ['#c4b5fd', '#a78bfa'],
+    text: '#9ca3af',
+    muted: '#6b7280',
+  });
+});

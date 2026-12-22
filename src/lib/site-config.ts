@@ -50,6 +50,15 @@ export const siteConfigSchema = z.looseObject({
   cta: block(false, 'site/cta.md'),
   hero: block(true, 'site/hero.md'),
   comments,
+  /** Colors of the generated Open Graph images of posts. */
+  ogImageColors: z
+    .object({
+      background: z.string().default('#0d1117'),
+      title: z.tuple([z.string(), z.string()]).default(['#c4b5fd', '#a78bfa']),
+      text: z.string().default('#9ca3af'),
+      muted: z.string().default('#6b7280'),
+    })
+    .prefault({}),
 });
 
 /** What `site/config.ts` may contain: every setting with a default is optional. */
