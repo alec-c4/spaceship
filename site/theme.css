@@ -1,0 +1,12 @@
+/*
+ * Personal theme for this site.
+ *
+ * Spaceship loads this file on every page after its own styles, outside any cascade layer, so
+ * the declarations here take precedence over the engine defaults. Change design tokens rather
+ * than Tailwind classes: put light values in :root and dark values in .dark.
+ *
+ * The tokens and their defaults are listed in docs/custom-design.md. For example:
+ *
+ *   :root { --color-primary: #1d4ed8; --content-width: 72rem; }
+ *   .dark { --color-primary: #93c5fd; }
+ */

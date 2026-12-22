@@ -1,0 +1,16 @@
+---
+import { Footer, Header } from '@/design/components';
+import type { HomeLayoutProps } from '@/design/types';
+
+type Props = HomeLayoutProps;
+
+const { lang } = Astro.props;
+---
+
+<div class="max-w-5xl 3xl:max-w-7xl mx-auto container-padding">
+  <Header {lang} />
+  <main class="py-12 sm:py-16 lg:py-24">
+    <slot />
+  </main>
+  <Footer {lang} />
+</div>
