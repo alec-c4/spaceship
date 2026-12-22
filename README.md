@@ -159,6 +159,9 @@ Comprehensive guides are available as blog posts in your installation:
 - **[How to Publish Posts](docs/how-to-publish-posts.md)** - Complete guide to creating posts, frontmatter options, images, and advanced features
 - **[Configuring Spaceship](docs/configuring-spaceship.md)** - All configuration options, deployment, and customization
 
+- **[Localization and accessibility](docs/localization-and-accessibility.md)** - Language selection, keyboard search, reduced motion, and verification commands
+- **[Individual design proposal](docs/custom-design.md)** - Proposed theme tokens and personal component overrides
+
 ### Quick Links
 
 - **Creating Posts**: `site/content/posts/your-post.md`
