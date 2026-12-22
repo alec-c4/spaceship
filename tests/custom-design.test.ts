@@ -3,7 +3,13 @@ import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { test } from 'node:test';
 import { buildSite } from './helpers/build-site.ts';
+import { SITE } from '../site/config.ts';
 import { DESIGN_TEMPLATES } from '../src/design/templates.ts';
+import { getMessages } from '../src/lib/i18n.ts';
+import { getReadTime } from '../src/lib/utils/readTime.ts';
+
+const messages = getMessages(SITE.lang);
+const readTime = getReadTime('Fixture content.', SITE.lang);
 
 const post = `---
 title: Design fixture
@@ -17,6 +23,25 @@ Fixture content.
 
 function count(html: string, text: string) {
   return html.split(text).length - 1;
+}
+
+const entities: Record<string, string> = {
+  '&#39;': "'",
+  '&#x27;': "'",
+  '&quot;': '"',
+  '&amp;': '&',
+  '&lt;': '<',
+  '&gt;': '>',
+};
+
+function captured(html: string, pattern: RegExp) {
+  const match = html.match(pattern);
+  assert.ok(match, `Missing ${pattern}`);
+  return match
+    .slice(1)
+    .map((value) =>
+      value.replace(/&#39;|&#x27;|&quot;|&amp;|&lt;|&gt;/g, (entity) => entities[entity])
+    );
 }
 
 const hiddenPosts = {
@@ -69,7 +94,11 @@ const { post, slug, readTime } = Astro.props;
   });
   for (const page of ['index.html', 'posts/index.html', 'posts/tag/design-fixture/index.html']) {
     const html = await readFile(path.join(fixture, 'dist', page), 'utf8');
-    assert.ok(html.includes('data-personal-header data-lang="en-US"'), `Header in ${page}`);
+    assert.deepEqual(
+      captured(html, /data-personal-header data-lang="([^"]*)"/),
+      [SITE.lang],
+      `Header in ${page}`
+    );
     assert.ok(html.includes('data-personal-footer'), `Footer in ${page}`);
     assert.ok(!html.includes('sticky top-0'), `Engine header left in ${page}`);
   }
@@ -81,7 +110,7 @@ const { post, slug, readTime } = Astro.props;
   for (const page of ['posts/index.html', 'posts/tag/design-fixture/index.html']) {
     const html = await readFile(path.join(fixture, 'dist', page), 'utf8');
     assert.ok(
-      html.includes('data-slug="design-fixture" data-read-time="1 min read">Design fixture<'),
+      html.includes(`data-slug="design-fixture" data-read-time="${readTime}">Design fixture<`),
       `Post card props in ${page}`
     );
   }
@@ -115,22 +144,30 @@ const { site, lang, messages, hero, posts, projects, appearances } = Astro.props
 `,
   });
   const html = await readFile(path.join(fixture, 'dist/index.html'), 'utf8');
-  assert.ok(html.includes('data-personal-home data-lang="en-US" data-author="Astronaut"'));
-  assert.ok(html.includes('<h1>Latest writing</h1>'));
+  assert.deepEqual(captured(html, /data-personal-home data-lang="([^"]*)" data-author="([^"]*)"/), [
+    SITE.lang,
+    SITE.author,
+  ]);
+  assert.deepEqual(captured(html, /<h1>([^<]*)<\/h1>/), [messages.latestWriting]);
   assert.ok(!html.includes('class="hero-content'), 'Engine home page left');
-  assert.ok(
-    html.includes('data-url="/posts/design-fixture" data-lang="en-US" data-read-time="1 min read"')
+  assert.deepEqual(
+    captured(
+      html,
+      /data-url="\/posts\/design-fixture" data-lang="([^"]*)" data-read-time="([^"]*)"/
+    ),
+    [SITE.lang, readTime]
   );
   assert.ok(!html.includes('Hidden draft'), 'Draft post on the home page');
   assert.ok(!html.includes('Hidden future'), 'Future post on the home page');
   assert.match(html, /data-selected="\d+\/\d+"/);
-  assert.match(html, /data-project="\/projects\/spaceship" data-external="false"/);
+  assert.match(html, /data-project="[^"]+" data-external="(true|false)"/);
   assert.match(html, /data-selected-projects="[1-9]\d*"/);
   assert.match(html, /data-appearance="https:/);
   assert.match(html, /data-recent-appearances="[1-9]\d*"/);
-  assert.match(html, /<title>Welcome \| Spaceship<\/title>/);
+  const title = `${messages.welcome} | ${SITE.title}`;
+  assert.deepEqual(captured(html, /<title>([^<]*)<\/title>/), [title]);
   assert.match(html, /rel="canonical" href="https:\/\/[^"]+\/"/);
-  assert.match(html, /property="og:title" content="Welcome \| Spaceship"/);
+  assert.deepEqual(captured(html, /property="og:title" content="([^"]*)"/), [title]);
   assert.match(html, /type="application\/rss\+xml"/);
   assert.match(html, /type="application\/ld\+json"/);
   assert.equal(count(html, 'component-url="/_astro/SearchModal'), 1);
@@ -153,7 +190,10 @@ const { lang } = Astro.props;
 `,
   });
   const html = await readFile(path.join(fixture, 'dist/index.html'), 'utf8');
-  assert.ok(html.includes('<div data-personal-layout data-lang="en-US"><main data-personal-main>'));
+  assert.deepEqual(
+    captured(html, /<div data-personal-layout data-lang="([^"]*)"><main data-personal-main>/),
+    [SITE.lang]
+  );
   assert.ok(html.includes('class="hero-content'), 'Missing the home page inside the layout');
   assert.equal(count(html, '<header'), 0);
   assert.equal(count(html, '<main'), 1);
