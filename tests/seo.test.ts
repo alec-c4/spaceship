@@ -18,6 +18,7 @@ description: A post that checks metadata.
 pubDate: 2020-01-01
 updatedDate: 2020-02-01
 slug: seo-fixture
+ogImage: /images/seo-fixture.png
 ---
 Text.
 `,
@@ -57,4 +58,16 @@ test('builds structured data URLs without doubled slashes when the site URL ends
     assert.ok(urls.length > 0, `No structured data URLs in ${file}`);
     for (const url of urls) assert.doesNotMatch(url, /^https:\/\/[^/]+\/\//, url);
   }
+});
+
+function meta(html: string, property: string) {
+  return html.match(new RegExp(`<meta (?:property|name)="${property}" content="([^"]*)"`))?.[1];
+}
+
+test('uses the post ogImage for social previews and structured data', async () => {
+  const html = await page('posts/seo-fixture/index.html');
+  const image = 'https://example.test/images/seo-fixture.png';
+  assert.equal(meta(html, 'og:image'), image);
+  assert.equal(meta(html, 'twitter:image'), image);
+  assert.ok(jsonLdUrls(html).includes(image));
 });
