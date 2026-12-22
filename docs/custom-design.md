@@ -13,15 +13,18 @@ Never edit files in `src/` to change the design: an engine update would replace 
 2. Check that `site/components/HomePage.astro`, `site/layouts/Home.astro` and `site/theme.css` exist. A new site has them. A site created before these files existed gets them with `pnpm theme:init`, which never touches existing files.
 3. Pick the file for what you want to change:
 
-| I want to…                                                     | Edit                             | First run                       |
-| -------------------------------------------------------------- | -------------------------------- | ------------------------------- |
-| Change colors, fonts, page width, spacing, corners, shadows    | `site/theme.css`                 | —                               |
-| Rewrite the hero, reorder, remove or add home page sections    | `site/components/HomePage.astro` | —                               |
-| Change the home page width or where its header and footer go   | `site/layouts/Home.astro`        | —                               |
-| Change the header on every page (title, navigation, controls)  | `site/components/Header.astro`   | `pnpm theme:generate header`    |
-| Change the footer on every page                                | `site/components/Footer.astro`   | `pnpm theme:generate footer`    |
-| Change how a post looks in lists (home, archive and tag pages) | `site/components/PostCard.astro` | `pnpm theme:generate post-card` |
-| Change texts, links, counts and features                       | `site/config.ts`, `site/hero.md` | —                               |
+| I want to…                                                     | Edit                                | First run                       |
+| -------------------------------------------------------------- | ----------------------------------- | ------------------------------- |
+| Change colors, fonts, page width, spacing, corners, shadows    | `site/theme.css`                    | —                               |
+| Rewrite the hero, reorder, remove or add home page sections    | `site/components/HomePage.astro`    | —                               |
+| Change the home page width or where its header and footer go   | `site/layouts/Home.astro`           | —                               |
+| Change the header on every page (title, navigation, controls)  | `site/components/Header.astro`      | `pnpm theme:generate header`    |
+| Change the footer on every page                                | `site/components/Footer.astro`      | `pnpm theme:generate footer`    |
+| Change how a post looks in lists (home, archive and tag pages) | `site/components/PostCard.astro`    | `pnpm theme:generate post-card` |
+| Change the post page (header, table of contents, sharing)      | `site/components/PostPage.astro`    | `pnpm theme:generate post`      |
+| Change the blog page (years, popular tags)                     | `site/components/PostArchive.astro` | `pnpm theme:generate archive`   |
+| Change the page of a tag                                       | `site/components/TagArchive.astro`  | `pnpm theme:generate tag`       |
+| Change texts, links, counts and features                       | `site/config.ts`, `site/hero.md`    | —                               |
 
 4. Before publishing, run `pnpm check` and `pnpm build`.
 
@@ -66,14 +69,17 @@ Use Tailwind classes freely in `site/`: the build scans these files and generate
 
 The build looks for these files in `site/`. When one exists it replaces the engine default; when it is missing the engine default is used. The choice is made at build time, and only the files in this table take part. Other files in `site/components/` are ordinary components you can import from your own files.
 
-| Your file                        | Replaces                        | Used on                          | Generator name |
-| -------------------------------- | ------------------------------- | -------------------------------- | -------------- |
-| `site/components/HomePage.astro` | `src/components/HomePage.astro` | Home page content                | `home`         |
-| `site/layouts/Home.astro`        | `src/layouts/Home.astro`        | Home page frame                  | `layout`       |
-| `site/components/Header.astro`   | `src/components/Header.astro`   | Every page                       | `header`       |
-| `site/components/Footer.astro`   | `src/components/Footer.astro`   | Every page                       | `footer`       |
-| `site/components/PostCard.astro` | `src/components/PostCard.astro` | Home page, archive and tag pages | `post-card`    |
-| `site/theme.css`                 | nothing (optional)              | Every page                       | `styles`       |
+| Your file                           | Replaces                           | Used on                                  | Generator name |
+| ----------------------------------- | ---------------------------------- | ---------------------------------------- | -------------- |
+| `site/components/HomePage.astro`    | `src/components/HomePage.astro`    | Home page content                        | `home`         |
+| `site/layouts/Home.astro`           | `src/layouts/Home.astro`           | Home page frame                          | `layout`       |
+| `site/components/Header.astro`      | `src/components/Header.astro`      | Every page                               | `header`       |
+| `site/components/Footer.astro`      | `src/components/Footer.astro`      | Every page                               | `footer`       |
+| `site/components/PostCard.astro`    | `src/components/PostCard.astro`    | Home page, archive and tag pages         | `post-card`    |
+| `site/theme.css`                    | nothing (optional)                 | Every page                               | `styles`       |
+| `site/components/PostPage.astro`    | `src/components/PostPage.astro`    | Post pages, inside the engine page frame | `post`         |
+| `site/components/PostArchive.astro` | `src/components/PostArchive.astro` | Blog page `/posts`                       | `archive`      |
+| `site/components/TagArchive.astro`  | `src/components/TagArchive.astro`  | Tag pages `/posts/tag/…`                 | `tag`          |
 
 A new Spaceship site already contains `site/components/HomePage.astro`, `site/layouts/Home.astro` and `site/theme.css`, copied from the engine. Edit them directly.
 
@@ -153,6 +159,18 @@ Other pages keep the engine frame, but use your `Header` and `Footer`.
 | `Footer`   | `lang?: string` — the page language; falls back to `SITE.lang`.                                   |
 | `PostCard` | `post` (the post entry), `slug` (the resolved slug), `readTime` (formatted in the post language). |
 
+### Post, blog and tag page props
+
+The engine still loads the data, writes the title, description, canonical URL, social image and structured data of these pages, and puts them in the page frame with the header and footer. Your component renders what goes inside.
+
+| Component     | Props                                                                                                                                                                                         |
+| ------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `PostPage`    | `post` (`entry`, `slug`, `url`, `lang`, `readTime`), `messages` in the post language, `headings` for a table of contents, `url` (the page path). The rendered post is the default `<slot />`. |
+| `PostArchive` | `site`, `lang`, `messages`, `years` (`{ year, posts }`, newest first), `tags` (`{ name, count, url }`, the 20 most used).                                                                     |
+| `TagArchive`  | `lang`, `messages`, `tag`, `posts` (newest first).                                                                                                                                            |
+
+The types are `PostPageProps`, `PostArchiveProps` and `TagArchiveProps` from `@/design/types`. The engine post page uses `CTABlock` and `SeriesNavigation` from `@/design/post`, and `Breadcrumbs`, `TableOfContents`, `SocialShare`, `Comments` and `LanguageSelector` from `@/components/*.svelte`; your copy can use them too.
+
 Personal components can reuse the engine controls `@/components/Search.svelte`, `@/components/ThemeToggle.svelte` and `@/components/LanguageSelector.svelte`, and helpers such as `getMessages` and `formatDate` from `@/design/helpers`. Use `PostCard` from `@/design/components` to pick up a personal card. Do not import `@/design/home` from a personal component.
 
 ## Theme and design tokens
@@ -207,10 +225,11 @@ Fonts: put font files in `site/assets/fonts/`, declare them with `@font-face` in
 pnpm theme:init              # create the starter home page, layout and theme
 pnpm theme:generate home     # create site/components/HomePage.astro
 pnpm theme:generate header footer post-card
+pnpm theme:generate post archive tag
 pnpm theme:diff              # compare your design files with the engine defaults
 ```
 
-`theme:init` creates `site/components/HomePage.astro`, `site/layouts/Home.astro` and `site/theme.css`. `theme:generate` takes one or more of `home`, `header`, `footer`, `post-card`, `layout` and `styles`.
+`theme:init` creates `site/components/HomePage.astro`, `site/layouts/Home.astro` and `site/theme.css`. `theme:generate` takes one or more of `home`, `header`, `footer`, `post-card`, `layout`, `styles`, `post`, `archive` and `tag`.
 
 - Each command copies the current engine default and prints `created` or `exists … (kept)` for every file.
 - An existing file is never changed, even if you edited it or it differs from the engine. There is no option to overwrite. To start a file again from the engine default, delete or rename it, then run the generator.
