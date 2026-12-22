@@ -20,9 +20,11 @@ interface Props {
   canonicalURL?: string;
   lang?: string;
   schema?: Record<string, unknown> | Record<string, unknown>[];
+  /** Publication details of an article page; other pages are described as a website. */
+  article?: { publishedTime: Date; modifiedTime?: Date; tags?: string[] };
 }
 
-const { title, description, ogImage, canonicalURL, lang, schema } = Astro.props;
+const { title, description, ogImage, canonicalURL, lang, schema, article } = Astro.props;
 const canonical = new URL(canonicalURL || Astro.url.pathname, Astro.site);
 const pageLang = lang || SITE.lang;
 const messages = getMessages(pageLang);
@@ -128,7 +130,18 @@ const gaScript = `
     <meta property="og:title" content={pageTitle} />
     <meta property="og:description" content={pageDescription} />
     <meta property="og:image" content={pageOgImage} />
-    <meta property="og:type" content="website" />
+    <meta property="og:type" content={article ? 'article' : 'website'} />
+    {article && (
+      <>
+        <meta property="article:published_time" content={article.publishedTime.toISOString()} />
+        {article.modifiedTime && (
+          <meta property="article:modified_time" content={article.modifiedTime.toISOString()} />
+        )}
+        {article.tags?.map((tag) => (
+          <meta property="article:tag" content={tag} />
+        ))}
+      </>
+    )}
     <meta property="og:url" content={canonical} />
 
     <!-- Twitter Card -->

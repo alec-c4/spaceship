@@ -36,6 +36,7 @@ const schemas = [
     title: post.data.title,
     description: post.data.description,
     pubDate: post.data.pubDate,
+    updatedDate: post.data.updatedDate,
     url: new URL(Astro.url.pathname, Astro.site).toString(),
     lang: post.data.lang,
     image: new URL(ogImage, Astro.site).toString(),
@@ -54,6 +55,11 @@ const schemas = [
   canonicalURL={post.data.canonicalURL}
   lang={post.data.lang}
   {ogImage}
+  article={{
+    publishedTime: post.data.pubDate,
+    modifiedTime: post.data.updatedDate,
+    tags: post.data.tags,
+  }}
   schema={schemas}
 >
   <Breadcrumbs

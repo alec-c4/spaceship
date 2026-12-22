@@ -71,3 +71,12 @@ test('uses the post ogImage for social previews and structured data', async () =
   assert.equal(meta(html, 'twitter:image'), image);
   assert.ok(jsonLdUrls(html).includes(image));
 });
+
+test('describes a post as an article with its publication and update dates', async () => {
+  const post = await page('posts/seo-fixture/index.html');
+  assert.equal(meta(post, 'og:type'), 'article');
+  assert.equal(meta(post, 'article:published_time'), '2020-01-01T00:00:00.000Z');
+  assert.equal(meta(post, 'article:modified_time'), '2020-02-01T00:00:00.000Z');
+  assert.match(post, /"dateModified":"2020-02-01T00:00:00.000Z"/);
+  assert.equal(meta(await page('index.html'), 'og:type'), 'website');
+});
