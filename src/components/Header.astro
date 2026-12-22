@@ -1,11 +1,11 @@
 ---
+import { getMessages } from '@/design/helpers';
+import Search from '@/components/Search.svelte';
+import ThemeToggle from '@/components/ThemeToggle.svelte';
 import { SITE } from '@/config';
-import { getMessages } from '@/lib/i18n';
 
 const lang = Astro.props.lang || SITE.lang;
 const messages = getMessages(lang);
-import ThemeToggle from '@/components/ThemeToggle.svelte';
-import Search from '@/components/Search.svelte';
 
 interface NavLink {
   name: string;

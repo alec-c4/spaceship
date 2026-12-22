@@ -1,6 +1,6 @@
 ---
+import { getMessages } from '@/design/helpers';
 import { SITE } from '@/config';
-import { getMessages } from '@/lib/i18n';
 
 const messages = getMessages(Astro.props.lang || SITE.lang);
 ---
