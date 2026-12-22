@@ -54,7 +54,7 @@ export async function getHomePageData(): Promise<HomePageProps> {
     site: SITE,
     lang: SITE.lang,
     messages,
-    hero: { html: getHeroHtml(messages) },
+    hero: { enabled: SITE.hero.enabled, html: getHeroHtml(messages) },
     posts: {
       all: posts,
       featured: posts.filter((post) => post.entry.data.featured).slice(0, SITE.featuredPostsCount),

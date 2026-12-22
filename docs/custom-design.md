@@ -107,6 +107,7 @@ const { site, lang, messages, hero, posts, projects, appearances } = Astro.props
 | `site`               | `SITE` from `site/config.ts`.                                                                        |
 | `lang`               | `SITE.lang`, the language of the home page.                                                          |
 | `messages`           | Interface strings for `lang` (English or Russian).                                                   |
+| `hero.enabled`       | `SITE.hero.enabled`. The default home page leaves out the hero when it is `false`.                   |
 | `hero.html`          | `site/hero.md` rendered to HTML, with `{author}` replaced. Falls back to a localized introduction.   |
 | `posts.all`          | Every published post, newest first.                                                                  |
 | `posts.featured`     | Featured posts, limited by `SITE.featuredPostsCount`.                                                |

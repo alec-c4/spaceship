@@ -29,7 +29,7 @@ export interface HomePageProps {
   site: SiteConfig;
   lang: string;
   messages: Messages;
-  hero: { html: string };
+  hero: { enabled: boolean; html: string };
   posts: { all: PostSummary[]; featured: PostSummary[]; latest: PostSummary[] };
   projects: { all: ProjectSummary[]; selected: ProjectSummary[] };
   appearances: { all: AppearanceSummary[]; recent: AppearanceSummary[] };
