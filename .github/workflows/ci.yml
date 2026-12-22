@@ -2,12 +2,13 @@ name: CI
 
 on:
   push:
-    branches: [master, main]
   pull_request:
     branches: [master, main]
 
 jobs:
   build:
+    # Every push is checked; a pull request from this repository already ran on its push.
+    if: github.event_name == 'push' || github.event.pull_request.head.repo.full_name != github.repository
     runs-on: ubuntu-latest
 
     steps:
