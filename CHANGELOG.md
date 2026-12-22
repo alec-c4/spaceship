@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- The footer ran the year into the author's name, as in `© 2026Astronaut`.
+- Project pages asked to share a post instead of a project.
 - Project cards on the projects page ignored the `--card-padding`, `--radius-card` and `--shadow-card` tokens.
 
 ### Security

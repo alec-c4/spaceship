@@ -4,9 +4,11 @@
     lang: string;
     title: string;
     urlPath: string;
+    /** What is shared; a post unless told otherwise. */
+    kind?: 'post' | 'project';
   }
 
-  let { title, urlPath, lang }: Props = $props();
+  let { title, urlPath, lang, kind = 'post' }: Props = $props();
   const messages = $derived(getMessages(lang));
   let copied = $state(false);
 
@@ -50,7 +52,7 @@
 
 <div class="flex flex-col gap-4 py-8 border-t border-border/50">
   <h3 class="text-xs font-bold uppercase tracking-[0.2em] text-muted-foreground">
-    {messages.sharePost}
+    {kind === 'project' ? messages.shareProject : messages.sharePost}
   </h3>
 
   <div class="flex items-center gap-2">
