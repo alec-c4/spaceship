@@ -36,6 +36,12 @@
 
   function handleKeydown(event: KeyboardEvent) {
     if (event.isComposing) return;
+    // Chrome spends Escape in a non-empty search field on clearing it, without a cancel event.
+    if (event.key === 'Escape') {
+      event.preventDefault();
+      uiState.closeSearch();
+      return;
+    }
     if (event.key === 'Tab') {
       const controls = Array.from(
         dialog.querySelectorAll<HTMLElement>('input, button, a[href]')

@@ -9,6 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- In Chrome, Escape only cleared a search field holding text; it now closes the search.
 - The search field pushed the cancel button out of the search dialog on narrow screens with larger text or wider fonts.
 
 ## [1.4.0] - 2026-12-22

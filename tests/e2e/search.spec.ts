@@ -23,6 +23,20 @@ test('opens a named modal search with initial focus and restores focus on Escape
   await expect(trigger).toBeFocused();
 });
 
+test('closes the search with Escape while the field holds text', async ({ page }) => {
+  await page.goto('/');
+  const trigger = page.getByRole('button', { name: 'Search', exact: true }).last();
+  await trigger.click();
+  const dialog = page.getByRole('dialog', { name: 'Search', exact: true });
+  const input = dialog.getByRole('searchbox');
+  await input.fill('spaceship');
+  // Chrome spends Escape in a non-empty search field on clearing it, so the dialog never gets
+  // its cancel event. A key event the browser does not handle stands in for that case.
+  await input.dispatchEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+  await expect(dialog).not.toBeVisible();
+  await expect(trigger).toBeFocused();
+});
+
 test('moves through results with arrow keys and follows the focused result with Enter', async ({
   page,
 }) => {
