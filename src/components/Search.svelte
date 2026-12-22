@@ -24,7 +24,11 @@
 
 <button
   disabled={!mounted}
-  onclick={() => uiState.openSearch()}
+  onclick={(event) => {
+    // Safari does not focus a clicked button, so the dialog would return focus to the page.
+    event.currentTarget.focus();
+    uiState.openSearch();
+  }}
   class="group flex items-center gap-2 px-3 py-2 rounded-md bg-secondary/50 hover:bg-secondary text-muted-foreground hover:text-foreground transition-all duration-200 border border-transparent hover:border-border/50"
   aria-label={messages.search}
 >
