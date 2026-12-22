@@ -174,27 +174,28 @@ Change tokens rather than Tailwind classes: put light values in `:root` and dark
 }
 ```
 
-| Group   | Token                        | Default                                                                               |
-| ------- | ---------------------------- | ------------------------------------------------------------------------------------- |
-| Colors  | `--color-background`         | `#ffffff`, dark `#212737`                                                             |
-|         | `--color-foreground`         | `#09090b`, dark `#eaedf3`                                                             |
-|         | `--color-primary`            | `#18181b`, dark `#f2d5cf` (links on hover, accents)                                   |
-|         | `--color-primary-foreground` | `#fafafa`, dark `#303446`                                                             |
-|         | `--color-secondary`          | `#f4f4f5`, dark `#292c3c` (project cards)                                             |
-|         | `--color-muted-foreground`   | `#18181b`, dark `#d1d5dc` (secondary text)                                            |
-|         | `--color-accent`             | `#f4f4f5`, dark `#292c3c` (hover backgrounds)                                         |
-|         | `--color-card`               | `#ffffff`, dark `#303446` (search dialog)                                             |
-|         | `--color-border`             | `#e4e4e7`, dark `#494d64`                                                             |
-|         | `--color-ring`               | `#18181b`, dark `#f2d5cf` (focus outline)                                             |
-| Fonts   | `--font-sans`                | `'Outfit', 'Inter', ui-sans-serif, system-ui, sans-serif`                             |
-|         | `--font-heading`             | `var(--font-sans)`                                                                    |
-| Width   | `--content-width`            | `64rem`; `80rem` from 1920px                                                          |
-| Spacing | `--page-gutter`              | `1rem`; `1.5rem` from 40rem, `2rem` from 64rem, `3rem` from 80rem, `6rem` from 1920px |
-|         | `--section-gap`              | `6rem`; `8rem` from 64rem (between home page sections)                                |
-|         | `--card-padding`             | `1.5rem` (project cards)                                                              |
-| Radius  | `--radius-card`              | `1rem` (post cards, project cards, profile photo)                                     |
-| Shadows | `--shadow-card`              | none (project cards)                                                                  |
-|         | `--shadow-raised`            | Tailwind `shadow-xl` (profile photo)                                                  |
+| Group   | Token                        | Default                                                                                                          |
+| ------- | ---------------------------- | ---------------------------------------------------------------------------------------------------------------- |
+| Colors  | `--color-background`         | `#ffffff`, dark `#212737`                                                                                        |
+|         | `--color-foreground`         | `#09090b`, dark `#eaedf3`                                                                                        |
+|         | `--color-primary`            | `#18181b`, dark `#f2d5cf` (links on hover, accents)                                                              |
+|         | `--color-primary-foreground` | `#fafafa`, dark `#303446`                                                                                        |
+|         | `--color-secondary`          | `#f4f4f5`, dark `#292c3c` (project cards)                                                                        |
+|         | `--color-muted-foreground`   | `#18181b`, dark `#d1d5dc` (secondary text)                                                                       |
+|         | `--color-accent`             | `#f4f4f5`, dark `#292c3c` (hover backgrounds)                                                                    |
+|         | `--color-card`               | `#ffffff`, dark `#303446` (search dialog)                                                                        |
+|         | `--color-border`             | `#e4e4e7`, dark `#494d64`                                                                                        |
+|         | `--color-ring`               | `#18181b`, dark `#f2d5cf` (focus outline)                                                                        |
+| Fonts   | `--font-sans`                | `'Outfit', 'Inter', ui-sans-serif, system-ui, sans-serif`                                                        |
+|         | `--font-heading`             | `var(--font-sans)`                                                                                               |
+| Width   | `--content-width`            | `64rem`; `80rem` from 1920px                                                                                     |
+| Spacing | `--page-gutter`              | `1rem`; `1.5rem` from 40rem, `2rem` from 64rem, `3rem` from 80rem, `6rem` from 1920px                            |
+|         | `--section-gap`              | `6rem`; `8rem` from 64rem (between home page sections)                                                           |
+|         | `--card-padding`             | `1.5rem` (project cards)                                                                                         |
+| Radius  | `--radius-card`              | `1rem` (post cards, project cards, profile photo)                                                                |
+| Shadows | `--shadow-card`              | none (project cards)                                                                                             |
+|         | `--shadow-raised`            | Tailwind `shadow-xl` (profile photo)                                                                             |
+| Motion  | `--menu-duration`            | `200ms` (opening and closing the theme menu); `0ms` turns the animation off. Reduced motion always turns it off. |
 
 A token set in `:root` without a media query replaces every responsive step of its default. Keep contrast sufficient and the focus outline (`--color-ring`) visible in both themes.
 

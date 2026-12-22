@@ -41,3 +41,25 @@ test('lets a personal theme restyle engine components through design tokens', as
   await page.locator('header a').first().hover();
   await expect(page.locator('header a').first()).toHaveCSS('color', 'rgb(1, 2, 3)');
 });
+
+async function openThemeMenu(page: import('@playwright/test').Page) {
+  await page
+    .getByRole('button', { name: /Theme menu/i })
+    .last()
+    .click();
+  const light = page.getByRole('button', { name: 'Light', exact: true });
+  await expect(light).toBeVisible();
+  // The menu is the element around the option list; count only its own animations.
+  return light.locator('xpath=../..').evaluate((menu) => menu.getAnimations().length);
+}
+
+test('animates menus for the duration a personal theme sets', async ({ page }) => {
+  // Set both durations here, as the site's own theme may change the default.
+  await page.goto('/');
+  await page.addStyleTag({ content: ':root { --menu-duration: 200ms; }' });
+  expect(await openThemeMenu(page)).toBeGreaterThan(0);
+
+  await page.goto('/');
+  await page.addStyleTag({ content: ':root { --menu-duration: 0ms; }' });
+  expect(await openThemeMenu(page)).toBe(0);
+});
