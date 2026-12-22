@@ -86,7 +86,7 @@ Spaceship uses an **"Updatable Content"** architecture. All your personal data i
 ```text
 /
 ├── site/              # 🟢 YOUR DATA (Keep this!)
-│   ├── assets/        # Your personal images (favicon, profile)
+│   ├── assets/        # Files served as they are: favicon, profile photo, og.png
 │   ├── components/    # Your home page and optional component replacements
 │   ├── content/       # Your posts, projects, and bio
 │   ├── layouts/       # Your home page layout
@@ -98,8 +98,7 @@ Spaceship uses an **"Updatable Content"** architecture. All your personal data i
 │   ├── layouts/       # Page templates
 │   ├── lib/           # Logic and utilities
 │   └── pages/         # Routes
-├── scripts/           # theme:init and theme:generate
-├── public/            # Static files
+├── scripts/           # theme:*, engine:update
 ├── astro.config.mjs   # Astro settings
 └── package.json
 ```
