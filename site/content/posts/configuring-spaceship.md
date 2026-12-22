@@ -36,6 +36,7 @@ export const SITE = {
 - **website**: Full URL of your site
 - **lang**: Language code (e.g., 'en-US', 'ru-RU')
 - **ogImage**: Default Open Graph image
+- **ogImageColors**: Colors of the generated post images: `background`, `title` (two gradient colors), `text` and `muted`
 
 ## Social Links
 

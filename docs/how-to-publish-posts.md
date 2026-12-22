@@ -128,6 +128,8 @@ pubDate: 2026-03-15 # Future date
 - **Development** (`pnpm dev`): All posts visible, regardless of date
 - **Production** (`pnpm build`): Only posts with `pubDate <= today` are shown
 
+The site is static, so a scheduled post appears with the first build after its date, not at that moment. To publish on time, rebuild the site daily, for example with a scheduled deploy hook of your host or a GitHub Actions `schedule` workflow.
+
 **Perfect for:**
 
 - Scheduling posts for future publication
@@ -147,7 +149,7 @@ This post will:
 
 - Show in development with "DRAFT" badge
 - Remain hidden in production until March 15, 2026
-- Automatically publish on that date (if `draft: false` is set)
+- Appear with the first build after that date (once `draft: false` is set)
 
 ## Working with Images
 
