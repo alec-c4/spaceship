@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.4.0] - 2026-12-22
+
 ### Added
 
 - **Individual design**: `site/components/HomePage.astro`, `site/layouts/Home.astro`, `site/components/Header.astro`, `Footer.astro`, `PostCard.astro` and `site/theme.css` replace the engine defaults when present. The starter site includes an editable home page, layout and theme.
@@ -17,13 +19,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `@/mdx` offers engine components to MDX posts (`Mermaid`), and `@/design/helpers` offers helpers to design files; both keep their names across updates.
 - The `--menu-duration` design token controls the theme menu animation.
 - Posts with `updatedDate` publish `article:modified_time` and `dateModified`; post pages are described as articles.
+- `ogImageColors` in `site/config.ts` sets the colors of the generated post images.
+- **Localization**: English and Russian interface messages; navigation, articles, archives, the home page and supporting pages follow the language of each page, with localized dates and reading time.
+- A test checks that every link inside the built site leads to an existing page and section.
+- The demo content shows every engine feature: Markdown, MDX with Svelte and Mermaid, post options, a series, a translation, a draft, a scheduled post, and every kind of project and appearance.
 
 ### Changed
 
 - **Site settings**: the engine owns the settings schema. `site/config.ts` needs only `author`, `title`, `desc` and `website`; every other setting has a default, invalid values stop the build with their names, and settings of your own are kept. Replace `export const SITE: SiteConfig = {…}` with `export const SITE = {…} satisfies SiteConfigInput` and remove your copy of the interface. The `base` setting is no longer used.
 - The build stops when two posts share an address or two tags differ only in letter case, instead of dropping a page.
 - Localized components require a language, and language links name their language instead of announcing a flag.
-
+- **Dependencies**: Astro 6 → 7, `@astrojs/mdx` 5 → 8, `@astrojs/svelte` 8 → 9, Mermaid 11 → 13, satori 0.25 → 0.67, TypeScript 5 → 6, pnpm 10 → 12. Node.js 22.23.4 or later is required.
 - The home page data is loaded in `src/pages/index.astro` and rendered by `HomePage`; the document shell moved to `src/layouts/Document.astro`.
 - `PostCard` is now an Astro component (`src/components/PostCard.astro`).
 - `satori-html` is no longer a dependency.
@@ -36,6 +42,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Open Graph images showed `&amp;`, `&lt;` and `&gt;` for those characters in titles.
 - `hero.enabled: false` did not hide the hero; only the first `{author}` in `site/hero.md` was replaced; an unreadable hero file was silently replaced by the default text.
 - Pages contacted the analytics host even without analytics.
+- Open Graph images showed boxes instead of Cyrillic text, and long titles could overflow the image.
+- Canonical URLs set in a post were ignored in its metadata.
+- Search: an accessible dialog with full keyboard navigation and focus handling, localized feedback, and a retry when the search index fails to load.
+- Animations respect reduced motion, and keyboard focus is always visible.
+
+### Security
+
+- Patched a vulnerable transitive `parse5` dependency.
 
 ## [1.3.0] - 2026-03-17
 
@@ -318,6 +332,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+[Unreleased]: https://github.com/alec-c4/spaceship/compare/v1.4.0...HEAD
+[1.4.0]: https://github.com/alec-c4/spaceship/compare/v1.3.0...v1.4.0
+[1.3.0]: https://github.com/alec-c4/spaceship/compare/v1.2.6...v1.3.0
+[1.2.6]: https://github.com/alec-c4/spaceship/compare/v1.2.5...v1.2.6
+[1.2.5]: https://github.com/alec-c4/spaceship/compare/v1.2.4...v1.2.5
 [1.2.4]: https://github.com/alec-c4/spaceship/compare/v1.2.3...v1.2.4
 [1.2.3]: https://github.com/alec-c4/spaceship/compare/v1.2.2...v1.2.3
 [1.2.2]: https://github.com/alec-c4/spaceship/compare/v1.2.1...v1.2.2
