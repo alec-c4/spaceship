@@ -358,13 +358,21 @@ Spaceship includes basic search. Enhance with:
 
 ### Custom Components
 
-Create reusable components in `src/components/` and use them in MDX:
+Keep your own components in `site/` so that engine updates never touch them, for example in `site/components/`, and import them with a relative path. Components the engine offers to posts come from `@/mdx`:
 
 ```mdx
-import MyComponent from '@/components/MyComponent.svelte';
+import MyComponent from '../../components/MyComponent.svelte';
+import { Mermaid } from '@/mdx';
 
 <MyComponent client:load />
+<Mermaid
+  client:visible
+  chart={`flowchart LR
+  A --> B`}
+/>
 ```
+
+Do not import other files from `src/` in posts: an update may rename or remove them.
 
 ## Getting Help
 

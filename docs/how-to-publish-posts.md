@@ -280,10 +280,18 @@ Use `.mdx` extension to import components:
 title: 'Interactive Post'
 ---
 
-import MyComponent from '@/components/MyComponent.svelte';
+import MyComponent from '../../components/MyComponent.svelte';
+import { Mermaid } from '@/mdx';
 
 <MyComponent client:load />
+<Mermaid
+  client:visible
+  chart={`flowchart LR
+  A --> B`}
+/>
 ```
+
+Keep your own components in `site/`, for example in `site/components/`, and import them with a relative path: an engine update never touches `site/`. Components the engine offers to posts come from `@/mdx`, currently `Mermaid`. Do not import other files from `src/` in posts: an update may rename or remove them.
 
 ### Custom CTA
 
