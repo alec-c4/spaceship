@@ -13,7 +13,7 @@ const RECENT_APPEARANCES = 3;
 function getHeroHtml(messages: HomePageProps['messages']) {
   try {
     const markdown = readFileSync(join(process.cwd(), SITE.hero.filePath), 'utf-8');
-    return parseMarkdown(markdown.replace('{author}', SITE.author));
+    return parseMarkdown(markdown.replaceAll('{author}', SITE.author));
   } catch {
     return `<h1>${messages.introduction(SITE.author)}</h1><p>${SITE.homeHeroDescription}</p>`;
   }

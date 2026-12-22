@@ -37,3 +37,11 @@ test('leaves out the hero when it is disabled in the site config', async (t) => 
   assert.doesNotMatch(html, /Hero fixture heading/);
   assert.doesNotMatch(html, /class="hero-content/);
 });
+
+test('replaces every author placeholder in the hero', async (t) => {
+  const config = await siteConfig((config) => config);
+  const author = config.match(/author: '([^']*)'/)![1];
+  const html = await buildHome(t, { 'site/hero.md': '# {author}\n\nWritten by {author}.\n' });
+  assert.doesNotMatch(html, /\{author\}/);
+  assert.match(html, new RegExp(`Written by ${author}\\.`));
+});
