@@ -1,62 +1,13 @@
-export interface SiteConfig {
-  author: string;
-  desc: string;
-  title: string;
-  ogImage: string;
-  lang: string;
-  base: string;
-  website: string;
-  social: Record<string, string>;
-  googleAnalyticsId?: string;
-  homeHeroDescription: string;
-  blogDescription: string;
-  projectsDescription: string;
+import type { SiteConfigInput } from '@/config';
 
-  // Homepage post counts
-  featuredPostsCount: number;
-  latestPostsCount: number;
-
-  // Homepage projects
-  homeProjects: {
-    enabled: boolean;
-    count: number;
-  };
-
-  // CTA (Call-to-Action) block for blog posts
-  cta: {
-    enabled: boolean;
-    filePath: string; // Path to markdown file with CTA content
-  };
-
-  // Homepage Hero block
-  hero: {
-    enabled: boolean;
-    filePath: string;
-  };
-
-  // Giscus comments configuration
-  comments: {
-    enabled: boolean;
-    repo: string; // e.g., 'username/repo'
-    repoId: string;
-    category: string;
-    categoryId: string;
-    mapping: 'pathname' | 'url' | 'title' | 'og:title' | 'specific' | 'number';
-    reactionsEnabled: boolean;
-    emitMetadata: boolean;
-    inputPosition: 'top' | 'bottom';
-    theme: string; // e.g., 'preferred_color_scheme', 'light', 'dark'
-    lang: string;
-  };
-}
-
-export const SITE: SiteConfig = {
+// Only author, title, desc and website are required. Every other setting has a default in the
+// engine, so a setting added by a later Spaceship version needs no change here.
+export const SITE = {
   author: 'Astronaut',
   desc: 'Developer and designer building premium web experiences.',
   title: 'Spaceship',
   ogImage: 'og.png',
   lang: 'en-US',
-  base: '/',
   website: 'https://spaceship-one.vercel.app',
   social: {
     x: 'https://x.com/astronaut',
@@ -106,4 +57,4 @@ export const SITE: SiteConfig = {
     theme: 'preferred_color_scheme', // Automatically matches your site theme
     lang: 'en',
   },
-};
+} satisfies SiteConfigInput;

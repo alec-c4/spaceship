@@ -18,7 +18,7 @@ import {
   transformerNotationWordHighlight,
 } from '@shikijs/transformers';
 
-import { SITE } from './site/config';
+import { SITE } from './src/config';
 import { getMessages } from './src/lib/i18n';
 
 /** @type {import('@astrojs/markdown-remark').RehypePlugin} */
@@ -93,7 +93,6 @@ export default defineConfig({
     plugins: [tailwindcss()],
     resolve: {
       alias: {
-        '@/config': path.resolve(__dirname, './site/config.ts'),
         '@/site-assets': path.resolve(__dirname, './site/assets'),
         '@': path.resolve(__dirname, './src'),
       },
