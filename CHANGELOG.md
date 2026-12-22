@@ -7,6 +7,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- `redirects` in `site/config.ts` keeps old addresses working after a post or page moves.
+
+### Changed
+
+- CI checks every branch, and the browser tests run in Chrome, Firefox and WebKit.
+- Minor and patch updates from Dependabot merge on their own once CI passes.
+
+### Fixed
+
+- In Safari, closing the search did not return focus to the search button.
+
 ## [1.5.1] - 2026-12-22
 
 ### Fixed

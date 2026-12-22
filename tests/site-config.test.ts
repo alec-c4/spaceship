@@ -106,3 +106,43 @@ test('keeps the Open Graph image colors of earlier versions by default', () => {
     muted: '#6b7280',
   });
 });
+
+test('keeps no redirects unless a site lists them', () => {
+  assert.deepEqual(parseSiteConfig(required).redirects, {});
+});
+
+test('rejects a redirect whose old address is not a site path', () => {
+  assert.throws(
+    () => parseSiteConfig({ ...required, redirects: { 'old-post': '/posts/new' } }),
+    /redirects\.old-post: /
+  );
+});
+
+test('serves an old address as a redirect to the new one', async (t) => {
+  const fixture = await buildSite(
+    t,
+    `---
+title: Redirect fixture
+description: A post that moved.
+pubDate: 2020-01-01
+slug: redirect-fixture
+---
+Text.
+`,
+    undefined,
+    {
+      'site/config.ts': (
+        await readFile(path.resolve(import.meta.dirname, '../site/config.ts'), 'utf8')
+      ).replace(
+        '} satisfies SiteConfigInput;',
+        "  redirects: { '/posts/old-redirect-fixture': '/posts/redirect-fixture' },\n} satisfies SiteConfigInput;"
+      ),
+    }
+  );
+  const page = await readFile(
+    path.join(fixture, 'dist/posts/old-redirect-fixture/index.html'),
+    'utf8'
+  );
+  assert.match(page, /http-equiv="refresh" content="0;url=\/posts\/redirect-fixture"/);
+  assert.match(page, /rel="canonical" href="https:\/\/[^"]+\/posts\/redirect-fixture"/);
+});

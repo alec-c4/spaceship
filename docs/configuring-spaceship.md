@@ -30,6 +30,19 @@ export const SITE = {
 - **ogImage**: Default Open Graph image
 - **ogImageColors**: Colors of the generated post images: `background`, `title` (two gradient colors), `text` and `muted`
 
+## Redirects
+
+When a post or page moves, keep its old address working with `redirects`. Each key is an old path of the site, starting with `/`; each value is the new path or a full URL:
+
+```typescript
+redirects: {
+  '/posts/old-name': '/posts/new-name',
+  '/images/photo.png': '/posts/new-name',
+},
+```
+
+The build writes a page at the old address that sends visitors and search engines on to the new one. Keep redirects here rather than in `astro.config.mjs`: that file belongs to the engine, and `pnpm engine:update` would conflict with your change.
+
 ## Social Links
 
 ```typescript

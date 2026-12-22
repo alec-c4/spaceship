@@ -50,6 +50,10 @@ export const siteConfigSchema = z.looseObject({
   cta: block(false, 'site/cta.md'),
   hero: block(true, 'site/hero.md'),
   comments,
+  /** Old site paths that send visitors to a new path or URL, such as a renamed post. */
+  redirects: z
+    .record(z.string().startsWith('/', 'An old address starts with /'), z.string().min(1))
+    .default({}),
   /** Colors of the generated Open Graph images of posts. */
   ogImageColors: z
     .object({
