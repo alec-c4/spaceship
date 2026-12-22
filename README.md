@@ -87,13 +87,18 @@ Spaceship uses an **"Updatable Content"** architecture. All your personal data i
 /
 ├── site/              # 🟢 YOUR DATA (Keep this!)
 │   ├── assets/        # Your personal images (favicon, profile)
+│   ├── components/    # Your home page and optional component replacements
 │   ├── content/       # Your posts, projects, and bio
-│   └── config.ts      # Your site configuration
+│   ├── layouts/       # Your home page layout
+│   ├── config.ts      # Your site configuration
+│   └── theme.css      # Your design tokens and styles
 ├── src/               # ⚙️ Core Engine (Updateable)
-│   ├── components/    # UI components
+│   ├── components/    # UI components and default design
+│   ├── design/        # Resolution of your design files
 │   ├── layouts/       # Page templates
 │   ├── lib/           # Logic and utilities
 │   └── pages/         # Routes
+├── scripts/           # theme:init and theme:generate
 ├── public/            # Static files
 ├── astro.config.mjs   # Astro settings
 └── package.json
@@ -160,13 +165,14 @@ Comprehensive guides are available as blog posts in your installation:
 - **[Configuring Spaceship](docs/configuring-spaceship.md)** - All configuration options, deployment, and customization
 
 - **[Localization and accessibility](docs/localization-and-accessibility.md)** - Language selection, keyboard search, reduced motion, and verification commands
-- **[Individual design proposal](docs/custom-design.md)** - Proposed theme tokens and personal component overrides
+- **[Individual design](docs/custom-design.md)** - Your home page, layout, components and theme tokens, generators and engine updates
 
 ### Quick Links
 
 - **Creating Posts**: `site/content/posts/your-post.md`
 - **Adding Projects**: `site/content/projects/your-project.md`
 - **Customizing CTA**: Edit `site/cta.md`
+- **Changing the design**: Edit `site/components/HomePage.astro`, `site/layouts/Home.astro` and `site/theme.css`
 - **Configuring Comments**: Get settings from [giscus.app](https://giscus.app)
 - **Analytics**: Add your GA4 ID to `site/config.ts`
 
@@ -193,16 +199,17 @@ More details: [Astro Deployment Guide](https://docs.astro.build/en/guides/deploy
 
 Spaceship is designed with a "core vs content" separation. This makes updating to new versions straightforward:
 
-1. **Keep your `site/` folder**: This contains all your posts, projects, assets, and configuration.
+1. **Keep your `site/` folder**: This contains all your posts, projects, assets, configuration and design.
 2. **Download the latest version** of Spaceship.
 3. **Replace the core files** in your project with the new ones:
    - `src/` (The engine)
+   - `scripts/` and `tests/` (Generators and checks)
    - `public/` (Static assets shell)
    - `astro.config.mjs` (Main configuration)
    - `package.json` & `pnpm-lock.yaml` (Dependencies)
    - `tsconfig.json` (Tooling config)
 4. **Run `pnpm install`** to update dependencies.
-5. **Verify**: Your content in `site/` will automatically be picked up by the new engine.
+5. **Verify**: Your content in `site/` will automatically be picked up by the new engine. Design files you generated are your code and are not updated; see [Individual design](docs/custom-design.md#updating-the-engine).
 
 ## �📜 License
 

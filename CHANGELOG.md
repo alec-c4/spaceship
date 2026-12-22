@@ -7,6 +7,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- **Individual design**: `site/components/HomePage.astro`, `site/layouts/Home.astro`, `site/components/Header.astro`, `Footer.astro`, `PostCard.astro` and `site/theme.css` replace the engine defaults when present. The starter site includes an editable home page, layout and theme.
+- `pnpm theme:init` and `pnpm theme:generate <name>` copy engine defaults into `site/` without overwriting existing files.
+- Design tokens for fonts, content width, spacing, card radius and shadows, used by the default components.
+
+### Changed
+
+- The home page data is loaded in `src/pages/index.astro` and rendered by `HomePage`; the document shell moved to `src/layouts/Document.astro`.
+- `PostCard` is now an Astro component (`src/components/PostCard.astro`).
+
 ## [1.3.0] - 2026-03-17
 
 ### Changed

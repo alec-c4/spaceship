@@ -212,21 +212,20 @@ duration: '45 minutes'
 
 ## Styling & Theming
 
-Spaceship uses CSS custom properties for theming. Edit `src/styles/global.css`:
+Spaceship uses CSS custom properties for theming. Override them in `site/theme.css`, which is loaded after the engine styles and survives engine updates:
 
 ```css
 :root {
-  --color-primary: 220 100% 70%;
-  --color-foreground: 0 0% 10%;
-  /* ... more variables */
+  --color-primary: #1d4ed8;
+  --content-width: 72rem;
 }
 
 .dark {
-  --color-primary: 220 100% 75%;
-  --color-foreground: 0 0% 95%;
-  /* ... dark mode overrides */
+  --color-primary: #93c5fd;
 }
 ```
+
+The full list of tokens, the home page, layout and component replacements and the `theme:init` and `theme:generate` commands are described in [Individual design](custom-design.md).
 
 ## Updating Spaceship
 
