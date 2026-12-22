@@ -135,7 +135,7 @@
   <div class="flex items-center gap-3 p-4 sm:p-6 border-b border-border bg-background/50">
     <svg
       xmlns="http://www.w3.org/2000/svg"
-      class="w-5 h-5 sm:w-6 sm:h-6 text-muted-foreground"
+      class="w-5 h-5 sm:w-6 sm:h-6 shrink-0 text-muted-foreground"
       viewBox="0 0 24 24"
       fill="none"
       stroke="currentColor"
@@ -149,11 +149,11 @@
       type="search"
       aria-label={messages.search}
       placeholder={messages.searchPlaceholder}
-      class="flex-1 bg-transparent border-none outline-none text-base sm:text-lg text-foreground placeholder:text-muted-foreground/40 font-medium"
+      class="flex-1 min-w-0 bg-transparent border-none outline-none text-base sm:text-lg text-foreground placeholder:text-muted-foreground/40 font-medium"
     />
     <button
       onclick={() => uiState.closeSearch()}
-      class="text-xs font-bold uppercase tracking-widest text-muted-foreground"
+      class="shrink-0 text-xs font-bold uppercase tracking-widest text-muted-foreground"
     >
       {messages.cancel}
     </button>

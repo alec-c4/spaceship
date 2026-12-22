@@ -160,3 +160,18 @@ test('fits the search controls on a narrow screen', async ({ page }) => {
   expect(size.content).toBeLessThanOrEqual(size.width);
   await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeVisible();
 });
+
+test('fits the search controls on a narrow screen with larger text', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 640 });
+  await page.goto('/');
+  // A larger system text size, or a wider fallback font, makes the field want more room.
+  await page.addStyleTag({ content: 'html { font-size: 20px; }' });
+  await page.getByRole('button', { name: 'Search', exact: true }).last().click();
+  const dialog = page.getByRole('dialog', { name: 'Search', exact: true });
+  const size = await dialog.evaluate((element) => ({
+    width: element.clientWidth,
+    content: element.scrollWidth,
+  }));
+  expect(size.content).toBeLessThanOrEqual(size.width);
+  await expect(dialog.getByRole('button', { name: 'Cancel' })).toBeInViewport({ ratio: 1 });
+});
