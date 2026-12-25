@@ -11,28 +11,33 @@ const posts = defineCollection({
       base: './site/content/posts',
     })
   ),
-  schema: z.object({
-    title: z.string(),
-    description: z.string(),
-    pubDate: z.date(),
-    slug: z.string().optional(),
-    updatedDate: z.date().optional(),
-    tags: z.array(z.string()).default(['others']),
-    featured: z.boolean().optional(),
-    draft: z.boolean().default(false),
-    ogImage: z.string().optional(),
-    canonicalURL: z.url().optional(),
-    showCTA: z.boolean().default(true),
-    showComments: z.boolean().default(true),
-    lang: z.string().default(SITE.lang),
-    series: z
-      .object({
-        id: z.string(),
-        order: z.number(),
-      })
-      .optional(),
-    translatedPosts: z.record(z.string(), z.string()).optional(), // lang -> slug mapping
-  }),
+  schema: z
+    .object({
+      title: z.string(),
+      description: z.string(),
+      pubDate: z.date(),
+      slug: z.string().optional(),
+      updatedDate: z.date().optional(),
+      tags: z.array(z.string()).default(['others']),
+      featured: z.boolean().optional(),
+      draft: z.boolean().default(false),
+      ogImage: z.string().optional(),
+      canonicalURL: z.url().optional(),
+      showCTA: z.boolean().default(true),
+      showComments: z.boolean().default(true),
+      lang: z.string().default(SITE.lang),
+      series: z
+        .object({
+          id: z.string(),
+          order: z.number(),
+        })
+        .optional(),
+      translatedPosts: z.record(z.string(), z.string()).optional(), // lang -> slug mapping
+    })
+    .refine((post) => !post.updatedDate || post.updatedDate >= post.pubDate, {
+      message: 'updatedDate is earlier than pubDate',
+      path: ['updatedDate'],
+    }),
 });
 
 const projects = defineCollection({
