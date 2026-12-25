@@ -117,7 +117,7 @@ const { site, lang, messages, hero, posts, projects, appearances } = Astro.props
 | `hero.html`          | `site/hero.md` rendered to HTML, with `{author}` replaced. Falls back to a localized introduction.   |
 | `posts.all`          | Every published post, newest first.                                                                  |
 | `posts.featured`     | Featured posts, limited by `SITE.featuredPostsCount`.                                                |
-| `posts.latest`       | Posts that are not featured, limited by `SITE.latestPostsCount`.                                     |
+| `posts.latest`       | Posts that are not featured, recently updated first, limited by `SITE.latestPostsCount`.             |
 | `projects.all`       | Every project, sorted by `order`.                                                                    |
 | `projects.selected`  | The first `SITE.homeProjects.count` projects. Check `site.homeProjects.enabled` before showing them. |
 | `appearances.all`    | Every appearance, newest first.                                                                      |

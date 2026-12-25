@@ -39,7 +39,7 @@ The call to action from `site/cta.md` is left out at the end of this post, and s
 
 ## Other fields
 
-- `updatedDate` tells readers and search engines when the post last changed: see [Everything Markdown can do](/posts/markdown-showcase/).
+- `updatedDate` tells readers and search engines when the post last changed, and lists the post first among the latest posts: see [Everything Markdown can do](/posts/markdown-showcase/).
 - `featured: true` puts a post in the featured section of the home page.
 - `draft: true` keeps a post out of the production build.
 - `series` and `translatedPosts` link posts together: see the [Spaceship guide](/posts/spaceship-guide-1-setup/) and the [Russian translation of the welcome post](/posts/dobro-pozhalovat/).

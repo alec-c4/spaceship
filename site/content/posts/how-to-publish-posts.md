@@ -65,11 +65,13 @@ Your content goes here in Markdown or MDX format.
   - **Development**: Visible with a "DRAFT" badge
   - **Production**: Hidden completely
 
-- **updatedDate**: Last update date (YYYY-MM-DD format)
+- **updatedDate**: Last update date (YYYY-MM-DD format). Set it when you change what a post says, not for a typo fix: it is not taken from git.
 
   ```yaml
   updatedDate: 2026-02-05
   ```
+
+  The post page and the post card show it next to the publication date, and the sitemap gives it to search engines as `<lastmod>`. The latest posts on the home page and tag pages list recently updated posts first; the blog page, series and the RSS feed keep the publication order. The build stops if `updatedDate` is earlier than `pubDate`.
 
 - **ogImage**: Custom Open Graph image path (string)
 
