@@ -6,7 +6,6 @@
 
 - **🚀 High Performance**: Built with Astro for lightning-fast speeds and minimal JavaScript.
 - **⚡ Optimizations**:
-  - **Partytown**: Google Analytics is offloaded to web workers.
   - **Loading Indicator**: Smooth progress bar for better navigation UX.
 - **🎨 Modern Design**: Clean aesthetics with dark mode support and fluid typography.
 - **Svelte 5 Runes**: Leveraging the latest Svelte reactivity system (`$state`, `$derived`, `$props`).
@@ -43,7 +42,7 @@
 - **UI Components**: [Svelte 5](https://svelte.dev/)
 - **Styling**: [Tailwind CSS 4](https://tailwindcss.com/)
 - **Content**: Markdown & MDX
-- **Optimization**: Sharp, Shiki, Partytown
+- **Optimization**: Sharp, Shiki
 - **Icons**: Lucide & custom SVGs
 
 ## 🚀 Getting Started
@@ -152,7 +151,7 @@ export const SITE = {
   },
 
   // Analytics
-  googleAnalyticsId: 'G-XXXXXXXXXX', // Offloaded via Partytown
+  googleAnalyticsId: 'G-XXXXXXXXXX',
 };
 ```
 

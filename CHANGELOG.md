@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Google Analytics reported the first page you opened for every page after it: the site moves between pages without reloading, and the analytics script ran in a web worker that did not see the moves.
+
 ## [1.7.0] - 2026-12-26
 
 ### Added
