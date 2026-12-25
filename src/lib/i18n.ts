@@ -27,6 +27,8 @@ const en = {
   availableIn: 'Available in:',
   featured: 'Featured',
   draft: 'Draft',
+  /** Precedes the date a post was last updated. */
+  updated: 'Updated',
   language: (lang: string) => `Language: ${lang}`,
   sharePost: 'Share this post',
   shareProject: 'Share this project',
@@ -113,6 +115,7 @@ const ru: typeof en = {
   availableIn: 'Другие языки:',
   featured: 'Избранное',
   draft: 'Черновик',
+  updated: 'Обновлено',
   language: (lang) => `Язык: ${lang}`,
   sharePost: 'Поделиться статьёй',
   shareProject: 'Поделиться проектом',

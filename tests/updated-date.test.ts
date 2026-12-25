@@ -73,3 +73,20 @@ test('lists recently updated posts first among the latest posts and on tag pages
     'Blog page keeps the publication order'
   );
 });
+
+test('shows when a post was updated on its page and in its card', async (t) => {
+  const fixture = await buildSite(t, updatedFixture.post, undefined, updatedFixture.files);
+  const updated = /Updated\s*(<!--[^>]*-->\s*)*<time datetime="2026-12-24T00:00:00\.000Z"/;
+  const page = await readFile(path.join(fixture, 'dist/posts/updated-fixture/index.html'), 'utf8');
+  assert.match(page, updated);
+  const tag = await readFile(
+    path.join(fixture, 'dist/posts/tag/updated-fixture/index.html'),
+    'utf8'
+  );
+  assert.match(tag, updated);
+  const unchanged = await readFile(
+    path.join(fixture, 'dist/posts/newer-fixture/index.html'),
+    'utf8'
+  );
+  assert.doesNotMatch(unchanged, /Updated\s*<time/);
+});

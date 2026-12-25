@@ -31,6 +31,19 @@ const { entry } = post;
           <time datetime={entry.data.pubDate.toISOString()}>
             {formatDate(entry.data.pubDate, entry.data.lang)}
           </time>
+          {entry.data.updatedDate && (
+            <>
+              <span class="text-border" aria-hidden="true">
+                •
+              </span>
+              <span>
+                {messages.updated}{' '}
+                <time datetime={entry.data.updatedDate.toISOString()}>
+                  {formatDate(entry.data.updatedDate, entry.data.lang)}
+                </time>
+              </span>
+            </>
+          )}
           {entry.data.draft && (
             <>
               <span class="hidden sm:inline text-border">•</span>

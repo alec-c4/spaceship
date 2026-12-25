@@ -10,6 +10,7 @@ interface Props {
       title: string;
       description: string;
       pubDate: Date;
+      updatedDate?: Date;
       tags: string[];
       featured?: boolean;
       draft?: boolean;
@@ -51,6 +52,17 @@ const showLanguage =
     </p>
 
     <div class="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-bold uppercase tracking-widest text-muted-foreground mt-1.5">
+      {post.data.updatedDate && (
+        <>
+          <span>
+            {messages.updated}{' '}
+            <time datetime={post.data.updatedDate.toISOString()} class="tabular-nums">
+              {formatDate(post.data.updatedDate, post.data.lang)}
+            </time>
+          </span>
+          <span class="hidden sm:inline text-border">•</span>
+        </>
+      )}
       {post.data.featured && (
         <>
           <div class="flex items-center gap-1 text-primary">
