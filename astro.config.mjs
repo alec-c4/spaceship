@@ -20,6 +20,7 @@ import {
 
 import { SITE } from './src/config';
 import { getMessages } from './src/lib/i18n';
+import { getPageLastChange } from './src/lib/sitemap';
 
 /** @type {import('@astrojs/markdown-remark').RehypePlugin} */
 function headingLinks() {
@@ -43,7 +44,12 @@ export default defineConfig({
   integrations: [
     svelte(),
     mdx(),
-    sitemap(),
+    sitemap({
+      async serialize(item) {
+        const lastmod = await getPageLastChange(path.join(__dirname, 'dist'), item.url);
+        return lastmod ? { ...item, lastmod: lastmod.toISOString() } : item;
+      },
+    }),
     partytown({
       config: {
         forward: ['dataLayer.push'],

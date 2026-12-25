@@ -90,3 +90,13 @@ test('shows when a post was updated on its page and in its card', async (t) => {
   );
   assert.doesNotMatch(unchanged, /Updated\s*<time/);
 });
+
+test('tells search engines in the sitemap when each post last changed', async (t) => {
+  const fixture = await buildSite(t, updatedFixture.post, undefined, updatedFixture.files);
+  const sitemap = await readFile(path.join(fixture, 'dist/sitemap-0.xml'), 'utf8');
+  const lastmod = (slug: string) =>
+    sitemap.match(new RegExp(`/posts/${slug}/</loc><lastmod>([^<]+)</lastmod>`))?.[1];
+  assert.equal(lastmod('updated-fixture'), '2026-12-24T00:00:00.000Z');
+  assert.equal(lastmod('newer-fixture'), '2020-01-01T00:00:00.000Z');
+  assert.match(sitemap, /\/about\/<\/loc><\/url>/);
+});
