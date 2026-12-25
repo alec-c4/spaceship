@@ -10,6 +10,16 @@ export async function getPosts() {
   );
 }
 
+/** When a post last changed: its update date, or its publication date if it was never updated. */
+export function getLastChange(post: CollectionEntry<'posts'>) {
+  return post.data.updatedDate ?? post.data.pubDate;
+}
+
+/** Posts ordered by their last change, most recent first; the archive keeps the publication order. */
+export function sortByLastChange<T extends CollectionEntry<'posts'>>(posts: T[]) {
+  return [...posts].sort((a, b) => getLastChange(b).valueOf() - getLastChange(a).valueOf());
+}
+
 export function getPostUrl(post: CollectionEntry<'posts'>) {
   return `/posts/${getPostSlug(post)}`;
 }

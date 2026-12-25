@@ -1,4 +1,6 @@
 import assert from 'node:assert/strict';
+import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import { test } from 'node:test';
 import { buildSite } from './helpers/build-site.ts';
 
@@ -19,5 +21,55 @@ test('stops the build when a post was updated before it was published', async (t
       assert.match(output, /canonical-regression/);
       return true;
     }
+  );
+});
+
+const updatedFixture = {
+  post: `---
+title: Updated fixture
+description: An old post that changed recently.
+pubDate: 2019-01-01
+updatedDate: 2026-12-24
+slug: updated-fixture
+tags: ['updated-fixture']
+---
+Text.
+`,
+  files: {
+    'site/content/posts/newer-fixture.md': `---
+title: Newer fixture
+description: A post published later that never changed.
+pubDate: 2020-01-01
+slug: newer-fixture
+tags: ['updated-fixture']
+---
+Text.
+`,
+  },
+};
+
+const before = (html: string, first: string, second: string) => {
+  const a = html.indexOf(`href="/posts/${first}"`);
+  const b = html.indexOf(`href="/posts/${second}"`);
+  assert.ok(a !== -1 && b !== -1, `Both ${first} and ${second} are listed`);
+  return a < b;
+};
+
+test('lists recently updated posts first among the latest posts and on tag pages', async (t) => {
+  const fixture = await buildSite(t, updatedFixture.post, undefined, updatedFixture.files);
+  const home = await readFile(path.join(fixture, 'dist/index.html'), 'utf8');
+  assert.ok(home.includes('href="/posts/updated-fixture"'), 'Home lists the updated post');
+  const tag = await readFile(
+    path.join(fixture, 'dist/posts/tag/updated-fixture/index.html'),
+    'utf8'
+  );
+  assert.ok(
+    before(tag, 'updated-fixture', 'newer-fixture'),
+    'Tag page lists the updated post first'
+  );
+  const blog = await readFile(path.join(fixture, 'dist/posts/index.html'), 'utf8');
+  assert.ok(
+    before(blog, 'newer-fixture', 'updated-fixture'),
+    'Blog page keeps the publication order'
   );
 });

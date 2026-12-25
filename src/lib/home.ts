@@ -11,6 +11,7 @@ import {
   getProjects,
   getProjectUrl,
   isExternalProject,
+  sortByLastChange,
 } from '@/lib/content';
 
 const RECENT_APPEARANCES = 3;
@@ -31,7 +32,8 @@ function getHeroHtml(messages: HomePageProps['messages']) {
 export async function getHomePageData(): Promise<HomePageProps> {
   const messages = getMessages(SITE.lang);
 
-  const posts = (await getPosts()).map(getPostSummary);
+  const entries = await getPosts();
+  const posts = entries.map(getPostSummary);
 
   const projects: ProjectSummary[] = (await getProjects()).map((entry) => ({
     entry,
@@ -49,7 +51,9 @@ export async function getHomePageData(): Promise<HomePageProps> {
     posts: {
       all: posts,
       featured: posts.filter((post) => post.entry.data.featured).slice(0, SITE.featuredPostsCount),
-      latest: posts.filter((post) => !post.entry.data.featured).slice(0, SITE.latestPostsCount),
+      latest: sortByLastChange(entries.filter((post) => !post.data.featured))
+        .slice(0, SITE.latestPostsCount)
+        .map(getPostSummary),
     },
     projects: { all: projects, selected: projects.slice(0, SITE.homeProjects.count) },
     appearances: { all: appearances, recent: appearances.slice(0, RECENT_APPEARANCES) },

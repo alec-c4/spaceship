@@ -5,14 +5,14 @@ import { SITE } from '@/config';
 import { getMessages } from '@/lib/i18n';
 import { TagArchive } from '@/design/archive';
 import { getBreadcrumbSchema } from '@/lib/schemas';
-import { getPosts, getPostSummary } from '@/lib/content';
+import { getPosts, getPostSummary, sortByLastChange } from '@/lib/content';
 
 export const getStaticPaths = (async () => {
   const posts = await getPosts();
   const allTags = Array.from(new Set(posts.flatMap((post) => post.data.tags || [])));
 
   return allTags.map((tag) => {
-    const filteredPosts = posts.filter((post) => post.data.tags?.includes(tag));
+    const filteredPosts = sortByLastChange(posts.filter((post) => post.data.tags?.includes(tag)));
 
     return {
       params: { tag },
