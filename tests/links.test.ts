@@ -46,10 +46,7 @@ Text.
   };
 
   const broken: string[] = [];
-  // Partytown's service worker page holds scripts, not links.
-  const pages = (await htmlFiles(dist)).filter(
-    (page) => !page.includes(`${path.sep}~partytown${path.sep}`)
-  );
+  const pages = await htmlFiles(dist);
   for (const page of pages) {
     const html = await readFile(page, 'utf8');
     for (const [, href] of html.matchAll(/\shref="([^"]+)"/g)) {

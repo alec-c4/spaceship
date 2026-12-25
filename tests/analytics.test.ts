@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import { readFile } from 'node:fs/promises';
+import { access, readFile } from 'node:fs/promises';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { buildSite } from './helpers/build-site.ts';
@@ -45,4 +45,8 @@ test('runs analytics on the page itself, so it sees client-side navigation', asy
   const scripts = analyticsScripts(html);
   assert.equal(scripts.length, 1);
   assert.doesNotMatch(scripts[0], /type=/);
+});
+
+test('ships no Partytown worker, which nothing uses any more', async () => {
+  await assert.rejects(access(path.join(fixture, 'dist/~partytown')), { code: 'ENOENT' });
 });
