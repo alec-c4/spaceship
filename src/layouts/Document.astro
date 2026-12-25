@@ -44,7 +44,7 @@ const finalSchema = schema
     : [...defaultSchemas, schema]
   : defaultSchemas;
 
-const analyticsId = SITE.googleAnalyticsId;
+const analyticsId = import.meta.env.PROD ? SITE.googleAnalyticsId : undefined;
 const isGTM = analyticsId?.startsWith('GTM-');
 
 const gtmScript = `

@@ -14,6 +14,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 ### Fixed
 
 - Google Analytics reported the first page you opened for every page after it: the site moves between pages without reloading, and the analytics script ran in a web worker that did not see the moves.
+- `pnpm dev` loaded Google Analytics, so your own local visits were counted. Analytics now loads only in the built site.
 
 ## [1.7.0] - 2026-12-26
 

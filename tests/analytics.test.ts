@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
+import { spawn } from 'node:child_process';
 import { access, readFile } from 'node:fs/promises';
+import { createServer } from 'node:net';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import { buildSite } from './helpers/build-site.ts';
@@ -49,4 +51,43 @@ test('runs analytics on the page itself, so it sees client-side navigation', asy
 
 test('ships no Partytown worker, which nothing uses any more', async () => {
   await assert.rejects(access(path.join(fixture, 'dist/~partytown')), { code: 'ENOENT' });
+});
+
+async function freePort() {
+  const server = createServer().listen(0, '127.0.0.1');
+  await new Promise((resolve) => server.once('listening', resolve));
+  const { port } = server.address() as { port: number };
+  await new Promise((resolve) => server.close(resolve));
+  return port;
+}
+
+test('keeps analytics out of the dev server, so local visits are not counted', async (t) => {
+  const port = await freePort();
+  const dev = spawn(
+    process.execPath,
+    [
+      path.join(project, 'node_modules/astro/bin/astro.mjs'),
+      'dev',
+      '--host',
+      '127.0.0.1',
+      '--port',
+      String(port),
+    ],
+    { cwd: fixture, stdio: 'ignore' }
+  );
+  t.after(() => {
+    dev.kill();
+  });
+
+  let html: string | undefined;
+  for (let attempt = 0; attempt < 120 && html === undefined; attempt++) {
+    try {
+      const response = await fetch(`http://127.0.0.1:${port}/`);
+      if (response.ok) html = await response.text();
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 500));
+    }
+  }
+  assert.ok(html, 'the dev server did not answer');
+  assert.doesNotMatch(html, /G-FIXTURE/);
 });
