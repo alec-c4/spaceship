@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.8.0] - 2026-12-27
+
 ### Added
 
 - A project page lists the posts about the project, beside it on wide screens and below its header on narrow ones, with the three latest shown and the rest behind "Show all". Posts name the project with `projects` in their frontmatter, and a name that matches no project stops the build.
@@ -412,7 +414,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/alec-c4/spaceship/compare/v1.7.1...HEAD
+[Unreleased]: https://github.com/alec-c4/spaceship/compare/v1.8.0...HEAD
+[1.8.0]: https://github.com/alec-c4/spaceship/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/alec-c4/spaceship/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/alec-c4/spaceship/compare/v1.6.0...v1.7.0
 [1.6.0]: https://github.com/alec-c4/spaceship/compare/v1.5.1...v1.6.0
