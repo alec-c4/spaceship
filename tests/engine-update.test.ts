@@ -506,3 +506,27 @@ test('leaves the engine release notes in the engine repository', async (t) => {
   assert.match(await read(site, 'src/engine.ts'), /version = 2/);
   await assert.rejects(read(site, 'CHANGELOG.md'));
 });
+
+test('keeps the fields of the site package in their order', async (t) => {
+  const { site, release, update } = await setup(t);
+  await write(site, {
+    'package.json':
+      '{\n  "name": "my-site",\n  "private": true,\n  "type": "module",\n  "dependencies": {\n    "astro": "1.0.0"\n  }\n}\n',
+  });
+  commit(site, 'name the site');
+  await release({
+    'package.json':
+      '{\n  "name": "spaceship",\n  "type": "module",\n  "version": "2.0.0",\n  "dependencies": {\n    "astro": "2.0.0"\n  },\n  "engines": {\n    "node": ">=22"\n  }\n}\n',
+  });
+
+  const result = update();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(Object.keys(JSON.parse(await read(site, 'package.json'))), [
+    'name',
+    'private',
+    'type',
+    'dependencies',
+    'engines',
+  ]);
+});

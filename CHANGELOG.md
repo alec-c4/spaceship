@@ -18,6 +18,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `pnpm engine:update` fetches the engine from the Spaceship repository itself and leaves no Spaceship branches, tags, remotes or fetch records in the site's repository, so the site's history shows only its own commits. Adding Spaceship as a remote and running `git fetch upstream --tags` is no longer needed; `--from` takes a fork or a local clone, and a new `SOURCE_UNREACHABLE` code reports a repository that cannot be read. Refs of an existing `upstream` remote still work.
 - A site no longer receives the Spaceship changelog, and an update keeps the `name`, `version` and `private` fields of the site's `package.json`. A site has no releases of its own: its engine version is recorded in `site/engine.json`. A site can delete its copy of `CHANGELOG.md` and the `version` field.
 
+### Fixed
+
+- An update keeps the fields of the site's `package.json` in their order; fields that only the site has, such as `private`, no longer move to the end of the file.
+
 ## [1.8.0] - 2026-12-27
 
 ### Added

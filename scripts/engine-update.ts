@@ -180,7 +180,13 @@ conflicts.push(
     .filter((key) => !SITE_PACKAGE_FIELDS.includes(key))
     .map((key) => `package.json ${key}`)
 );
-writeFileSync('package.json', `${JSON.stringify(mergedPackage, null, 2)}\n`);
+// The fields keep the site's order; fields new to the site follow in the engine's order.
+const orderedPackage = Object.fromEntries(
+  [...Object.keys(ourPackage), ...Object.keys(mergedPackage)]
+    .filter((key, index, keys) => key in mergedPackage && keys.indexOf(key) === index)
+    .map((key) => [key, mergedPackage[key]])
+);
+writeFileSync('package.json', `${JSON.stringify(orderedPackage, null, 2)}\n`);
 let refreshLockfile = false;
 if (isDeepStrictEqual(withoutSiteFields(mergedPackage), withoutSiteFields(theirPackage))) {
   writeFileSync('pnpm-lock.yaml', git('show', `${target}:pnpm-lock.yaml`));
