@@ -31,7 +31,7 @@ The command:
 5. Merges `package.json` by key: dependencies and scripts you added are kept, versions the engine changed are updated. When your `package.json` then matches the engine's, `pnpm-lock.yaml` is taken from the engine; otherwise run `pnpm install` to refresh it.
 6. Records the new version in `site/engine.json`: the release tag when you name one, otherwise the commit.
 
-The command needs access to the Spaceship repository; pass `--from` with a local clone to update offline. A site that still has Spaceship as a remote of its own can keep naming its refs, such as `upstream/master`; you can remove that remote and its tags (`git remote remove upstream`, then `git tag -d` for the Spaceship tags).
+The command needs access to the Spaceship repository; pass `--from` with a local clone to update offline. A site that still has Spaceship as a remote of its own can keep naming its refs, such as `upstream/master`; see [Stop tracking Spaceship as a remote](#stop-tracking-spaceship-as-a-remote) to remove it.
 
 ### Exit codes
 
@@ -47,6 +47,41 @@ The command needs access to the Spaceship repository; pass `--from` with a local
 | 2    | `USAGE`               | Unknown or repeated arguments.                                                  |
 
 To undo an update before committing it, run `git reset --hard`.
+
+### Stop tracking Spaceship as a remote
+
+Earlier versions asked you to add Spaceship as the `upstream` remote and fetch its tags. Git clients then show the Spaceship history and tags next to your own commits. To clean that up:
+
+1. Update once the old way, so your project gets the command that fetches the engine itself:
+
+   ```bash
+   git fetch upstream --tags
+   pnpm engine:update <the latest release>
+   pnpm install && pnpm check && pnpm test
+   git commit -m "chore: update spaceship to <the latest release>"
+   ```
+
+2. Remove the remote. This also removes its branches, such as `upstream/master`:
+
+   ```bash
+   git remote remove upstream
+   ```
+
+3. List the tags that are not part of your history. In a site that did not start as a clone of Spaceship, these are the Spaceship tags:
+
+   ```bash
+   git tag --no-merged HEAD
+   ```
+
+   Check the list, then delete them:
+
+   ```bash
+   git tag --no-merged HEAD | xargs git tag -d
+   ```
+
+   The tags stay in the Spaceship repository; only your local copies go. If you pushed them to your own repository, delete them there too, for example `git push origin --delete v1.4.0`.
+
+From then on run only `pnpm engine:update`.
 
 ## Keep updates easy
 
