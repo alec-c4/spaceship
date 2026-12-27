@@ -14,6 +14,24 @@ ${fields}
 Text.
 `;
 
+const project = (title: string, fields = '') => `---
+title: ${title}
+description: A project for the project posts tests.
+${fields}
+---
+Text.
+`;
+
+// The tests bring their own projects, so they pass on any site, whatever its projects are.
+const projects = {
+  'site/content/projects/fixture-project.md': project('Fixture project'),
+  'site/content/projects/empty-fixture-project.md': project('Empty fixture project'),
+  'site/content/projects/external-fixture-project.md': project(
+    'External fixture project',
+    "link: 'https://example.com/external'\ndirectLink: true"
+  ),
+};
+
 const projectPage = (fixture: string, id: string) =>
   readFile(path.join(fixture, `dist/projects/${id}/index.html`), 'utf8');
 
@@ -22,21 +40,22 @@ const position = (html: string, slug: string) => html.indexOf(`href="/posts/${sl
 test('shows posts about a project on its page, newest first', async (t) => {
   const fixture = await buildSite(
     t,
-    post('older-project-post', "pubDate: 2020-01-01\nprojects: ['mission-control']"),
+    post('older-project-post', "pubDate: 2020-01-01\nprojects: ['fixture-project']"),
     undefined,
     {
+      ...projects,
       'site/content/posts/newer-project-post.md': post(
         'newer-project-post',
-        "pubDate: 2021-01-01\nprojects: ['mission-control', 'planetaria']"
+        "pubDate: 2021-01-01\nprojects: ['fixture-project', 'empty-fixture-project']"
       ),
       'site/content/posts/draft-project-post.md': post(
         'draft-project-post',
-        "pubDate: 2021-06-01\ndraft: true\nprojects: ['mission-control']"
+        "pubDate: 2021-06-01\ndraft: true\nprojects: ['fixture-project']"
       ),
       'site/content/posts/unrelated-post.md': post('unrelated-post', 'pubDate: 2021-03-01'),
     }
   );
-  const html = await projectPage(fixture, 'mission-control');
+  const html = await projectPage(fixture, 'fixture-project');
   assert.match(html, /Posts about this project/);
   const older = position(html, 'older-project-post');
   const newer = position(html, 'newer-project-post');
@@ -51,29 +70,30 @@ test('shows one version of a translated post, in the site language', async (t) =
     t,
     post(
       'english-project-post',
-      "pubDate: 2021-01-01\nprojects: ['mission-control']\ntranslatedPosts:\n  ru: 'russian-project-post'"
+      "pubDate: 2021-01-01\nprojects: ['fixture-project']\ntranslatedPosts:\n  ru: 'russian-project-post'"
     ),
     undefined,
     {
+      ...projects,
       'site/content/posts/russian-project-post.md': post(
         'russian-project-post',
-        "pubDate: 2021-01-01\nlang: ru\nprojects: ['mission-control']\ntranslatedPosts:\n  en: 'english-project-post'"
+        "pubDate: 2021-01-01\nlang: ru\nprojects: ['fixture-project']\ntranslatedPosts:\n  en: 'english-project-post'"
       ),
       'site/content/posts/english-one-way.md': post(
         'english-one-way',
-        "pubDate: 2019-06-01\nprojects: ['mission-control']\ntranslatedPosts:\n  ru: 'russian-one-way'"
+        "pubDate: 2019-06-01\nprojects: ['fixture-project']\ntranslatedPosts:\n  ru: 'russian-one-way'"
       ),
       'site/content/posts/russian-one-way.md': post(
         'russian-one-way',
-        "pubDate: 2019-06-01\nlang: ru\nprojects: ['mission-control']"
+        "pubDate: 2019-06-01\nlang: ru\nprojects: ['fixture-project']"
       ),
       'site/content/posts/russian-only-post.md': post(
         'russian-only-post',
-        "pubDate: 2020-01-01\nlang: ru\nprojects: ['mission-control', 'spaceship']"
+        "pubDate: 2020-01-01\nlang: ru\nprojects: ['fixture-project', 'external-fixture-project']"
       ),
     }
   );
-  const html = await projectPage(fixture, 'mission-control');
+  const html = await projectPage(fixture, 'fixture-project');
   assert.notEqual(
     position(html, 'english-project-post'),
     -1,
@@ -86,7 +106,7 @@ test('shows one version of a translated post, in the site language', async (t) =
     'A translation named only by the site language version is left out'
   );
   assert.notEqual(position(html, 'russian-only-post'), -1, 'A post with no translation is listed');
-  const empty = await projectPage(fixture, 'planetaria');
+  const empty = await projectPage(fixture, 'empty-fixture-project');
   assert.doesNotMatch(empty, /Posts about this project/, 'A project without posts has no section');
 });
 
