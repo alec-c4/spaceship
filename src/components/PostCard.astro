@@ -121,7 +121,7 @@ const showLanguage =
 
       <span class="hidden sm:inline text-border">•</span>
 
-      <div class="flex gap-3">
+      <div class="flex flex-wrap gap-x-3 gap-y-2">
         {post.data.tags.slice(0, 3).map((tag) => (
           <span class="hover:text-primary transition-colors cursor-pointer">#{tag}</span>
         ))}

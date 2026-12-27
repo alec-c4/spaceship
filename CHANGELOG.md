@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- On narrow screens, post card tags broke in the middle and lined up like table columns; a tag that does not fit now moves to the next line whole.
+
 ## [1.7.1] - 2026-12-26
 
 ### Removed
