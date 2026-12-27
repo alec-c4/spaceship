@@ -3,6 +3,7 @@ title: 'Spaceship guide, part 1: Set up your site'
 description: 'Create a site from the template, run it locally and fill in your settings.'
 pubDate: 2026-02-03
 slug: 'spaceship-guide-1-setup'
+projects: ['mission-control']
 tags: ['spaceship', 'guide', 'series']
 series:
   id: 'spaceship-guide'

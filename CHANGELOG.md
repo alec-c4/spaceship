@@ -9,7 +9,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
-- A project page lists the posts about the project: posts name it with `projects` in their frontmatter, and a name that matches no project stops the build.
+- A project page lists the posts about the project, beside it on wide screens and below its header on narrow ones, with the three latest shown and the rest behind "Show all". Posts name the project with `projects` in their frontmatter, and a name that matches no project stops the build.
 
 ### Fixed
 

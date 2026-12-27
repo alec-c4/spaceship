@@ -57,6 +57,11 @@ test('shows posts about a project on its page, newest first', async (t) => {
   );
   const html = await projectPage(fixture, 'fixture-project');
   assert.match(html, /Posts about this project/);
+  assert.ok(
+    html.indexOf('Posts about this project') < html.indexOf('<p>Text.</p>'),
+    'The posts come before the project text'
+  );
+  assert.doesNotMatch(html, /id="project-posts-more"/, 'Three posts or fewer are all shown');
   const older = position(html, 'older-project-post');
   const newer = position(html, 'newer-project-post');
   assert.ok(older !== -1 && newer !== -1, 'Both linked posts are listed');
@@ -120,4 +125,30 @@ test('stops the build when a post names a project that does not exist', async (t
       return true;
     }
   );
+});
+
+test('shows the three latest posts and folds the rest behind show all', async (t) => {
+  const fixture = await buildSite(
+    t,
+    post('first-project-post', "pubDate: 2019-01-01\nprojects: ['fixture-project']"),
+    undefined,
+    {
+      ...projects,
+      ...Object.fromEntries(
+        [2020, 2021, 2022].map((year) => [
+          `site/content/posts/post-${year}.md`,
+          post(`post-${year}`, `pubDate: ${year}-01-01\nprojects: ['fixture-project']`),
+        ])
+      ),
+    }
+  );
+  const html = await projectPage(fixture, 'fixture-project');
+  const details = html.indexOf('id="project-posts-more"');
+  assert.notEqual(details, -1, 'The older posts are folded away');
+  for (const slug of ['post-2022', 'post-2021', 'post-2020']) {
+    const at = position(html, slug);
+    assert.ok(at !== -1 && at < details, `${slug} is shown`);
+  }
+  assert.ok(position(html, 'first-project-post') > details, 'The oldest post is folded away');
+  assert.match(html, /aria-controls="project-posts-more"[^>]*>\s*Show all \(4\)/);
 });

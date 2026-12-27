@@ -4,6 +4,7 @@ description: 'Headings with links, tables, footnotes, task lists, emoji, optimiz
 pubDate: 2026-02-06
 slug: 'markdown-showcase'
 updatedDate: 2026-02-12
+projects: ['mission-control']
 tags: ['markdown', 'guide']
 featured: true
 ---

@@ -2,6 +2,7 @@
 title: 'Spaceship guide, part 2: Write your content'
 description: 'Posts, projects, appearances and the about page: where each one goes and what it can set.'
 pubDate: 2026-02-04
+projects: ['mission-control']
 tags: ['spaceship', 'guide', 'series']
 series:
   id: 'spaceship-guide'

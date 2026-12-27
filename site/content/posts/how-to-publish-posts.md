@@ -303,7 +303,7 @@ projects: ['mission-control']
 ---
 ```
 
-The project page lists its posts, newest first, under "Posts about this project". A translated post is listed once, in the site language. Projects with `directLink: true` have no page of their own, so their posts are not listed anywhere. A name that matches no project stops the build.
+The project page lists its posts, newest first, under "Posts about this project": beside the project on wide screens and right below its header on narrow ones. The three latest are shown, and "Show all" unfolds the rest. A translated post is listed once, in the site language. Projects with `directLink: true` have no page of their own, so their posts are not listed anywhere. A name that matches no project stops the build.
 
 ## Advanced Features
 

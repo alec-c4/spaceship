@@ -2,6 +2,7 @@
 title: 'Spaceship guide, part 3: Your design and updates'
 description: 'Change colors and fonts, replace parts of the page with your own components and keep the engine up to date.'
 pubDate: 2026-02-05
+projects: ['mission-control']
 tags: ['spaceship', 'guide', 'series', 'design']
 series:
   id: 'spaceship-guide'

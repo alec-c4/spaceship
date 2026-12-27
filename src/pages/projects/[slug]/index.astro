@@ -6,7 +6,7 @@ import { getMessages } from '@/lib/i18n';
 const messages = getMessages(SITE.lang);
 import { render, type CollectionEntry } from 'astro:content';
 import { getProjectPosts, getProjects, isExternalProject } from '@/lib/content';
-import { PostCard } from '@/design/components';
+import ProjectPostList from '@/components/ProjectPostList.astro';
 import Breadcrumbs from '@/components/Breadcrumbs.svelte';
 import SocialShare from '@/components/SocialShare.svelte';
 import { getBreadcrumbSchema } from '@/lib/schemas';
@@ -26,6 +26,8 @@ type Props = CollectionEntry<'projects'>;
 const project = Astro.props as Props;
 const { Content } = await render(project);
 const posts = await getProjectPosts(project);
+const shownPosts = posts.slice(0, 3);
+const foldedPosts = posts.slice(3);
 
 const schema = getBreadcrumbSchema([
   { name: messages.projects, url: new URL('/projects', Astro.site).toString() },
@@ -42,10 +44,10 @@ const schema = getBreadcrumbSchema([
     ]}
   />
 
-  <div class="max-w-4xl mx-auto">
-    <!-- Main Content -->
-    <div class="flex-1 min-w-0">
-      <div class="mb-12">
+  <div class:list={['mx-auto', posts.length > 0 ? 'max-w-6xl' : 'max-w-4xl']}>
+    <!-- The posts follow the header on narrow screens and move to a side column on wide ones. -->
+    <div class="min-w-0 lg:grid lg:grid-cols-[minmax(0,1fr)_16rem] lg:gap-x-12">
+      <div class="mb-12 lg:col-start-1">
         <header class="flex flex-col gap-6">
           <h1 class="text-4xl font-black tracking-tight text-foreground sm:text-5xl lg:text-6xl">
             {project.data.title}
@@ -119,35 +121,75 @@ const schema = getBreadcrumbSchema([
         </header>
       </div>
 
-      <article class="prose max-w-none mt-12 mb-16">
-        <Content />
-      </article>
-
       {posts.length > 0 && (
-        <section class="mb-16" aria-labelledby="project-posts">
+        <aside
+          aria-labelledby="project-posts"
+          class="mb-12 rounded-(--radius-card) border border-border p-5 lg:sticky lg:top-24 lg:col-start-2 lg:row-span-3 lg:row-start-1 lg:mb-0 lg:self-start"
+        >
           <h2
             id="project-posts"
-            class="mb-6 text-sm font-bold uppercase tracking-widest text-muted-foreground"
+            class="mb-4 text-xs font-bold uppercase tracking-widest text-muted-foreground"
           >
             {messages.projectPosts}
           </h2>
-          <ul class="flex flex-col gap-2 list-none p-0 m-0">
-            {posts.map((post) => (
-              <li>
-                <PostCard post={post.entry} slug={post.slug} readTime={post.readTime} />
-              </li>
-            ))}
-          </ul>
-        </section>
+          <ProjectPostList posts={shownPosts} />
+          {foldedPosts.length > 0 && (
+            <>
+              <div id="project-posts-more" class="mt-4" data-project-posts-more>
+                <ProjectPostList posts={foldedPosts} />
+              </div>
+              <button
+                type="button"
+                hidden
+                aria-expanded="false"
+                aria-controls="project-posts-more"
+                data-project-posts-toggle
+                data-show={messages.showAllPosts(posts.length)}
+                data-hide={messages.showFewerPosts}
+                class="mt-4 cursor-pointer text-sm font-medium text-primary hover:underline"
+              >
+                {messages.showAllPosts(posts.length)}
+              </button>
+            </>
+          )}
+        </aside>
       )}
 
-      <SocialShare
-        client:load
-        kind="project"
-        lang={SITE.lang}
-        title={project.data.title}
-        urlPath={Astro.url.pathname}
-      />
+      <article class="prose max-w-none mt-12 mb-16 lg:col-start-1">
+        <Content />
+      </article>
+
+      <div class="lg:col-start-1">
+        <SocialShare
+          client:load
+          kind="project"
+          lang={SITE.lang}
+          title={project.data.title}
+          urlPath={Astro.url.pathname}
+        />
+      </div>
     </div>
   </div>
 </Layout>
+
+<script>
+  // Without scripts every post stays visible; with them the older ones fold behind the button.
+  function foldOlderPosts(button: HTMLButtonElement, more: HTMLElement) {
+    let expanded = false;
+    const show = (value: boolean) => {
+      expanded = value;
+      more.hidden = !expanded;
+      button.setAttribute('aria-expanded', String(expanded));
+      button.textContent = (expanded ? button.dataset.hide : button.dataset.show) ?? '';
+    };
+    show(false);
+    button.hidden = false;
+    button.addEventListener('click', () => show(!expanded));
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    const button = document.querySelector<HTMLButtonElement>('[data-project-posts-toggle]');
+    const more = document.querySelector<HTMLElement>('[data-project-posts-more]');
+    if (button && more) foldOlderPosts(button, more);
+  });
+</script>
