@@ -7,6 +7,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [1.9.0] - 2026-12-27
+
 ### Added
 
 - Projects can be startups as well as open source: `kind: 'startup'` puts a project in its own "Startups" section of the projects page, shown with headings when the site has both kinds. `archived: true` moves a closed project after the active ones and marks it "Closed" on its card and page, and an optional `period` shows when the project ran.
@@ -423,7 +425,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
-[Unreleased]: https://github.com/alec-c4/spaceship/compare/v1.8.0...HEAD
+[Unreleased]: https://github.com/alec-c4/spaceship/compare/v1.9.0...HEAD
+[1.9.0]: https://github.com/alec-c4/spaceship/compare/v1.8.0...v1.9.0
 [1.8.0]: https://github.com/alec-c4/spaceship/compare/v1.7.1...v1.8.0
 [1.7.1]: https://github.com/alec-c4/spaceship/compare/v1.7.0...v1.7.1
 [1.7.0]: https://github.com/alec-c4/spaceship/compare/v1.6.0...v1.7.0
