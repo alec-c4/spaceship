@@ -323,8 +323,9 @@ test('records the release of the engine that the package declares', async () => 
   const project = path.resolve(import.meta.dirname, '..');
   const { version } = JSON.parse(await readFile(path.join(project, 'package.json'), 'utf8'));
   const { ref } = JSON.parse(await readFile(path.join(project, 'site/engine.json'), 'utf8'));
-  // A site updated from a branch records a commit instead; only release tags must match.
-  if (/^v\d/.test(ref)) assert.equal(ref, `v${version}`);
+  // A site has no version of its own, and one updated from a branch records a commit:
+  // only the engine repository at a release tag must match.
+  if (version !== undefined && /^v\d/.test(ref)) assert.equal(ref, `v${version}`);
 });
 
 test('skips engine files the site deleted and reports them', async (t) => {
@@ -466,4 +467,42 @@ test('never takes a branch of the site itself for the engine', async (t) => {
   assert.equal(result.status, 2);
   assert.match(result.stderr, /^SOURCE_UNREACHABLE: /m);
   assert.equal(git(site, 'status', '--porcelain'), '');
+});
+
+test('keeps the name of the site and gives it no engine version', async (t) => {
+  const { site, release, update } = await setup(t);
+  await write(site, {
+    'package.json':
+      '{\n  "name": "my-site",\n  "private": true,\n  "dependencies": {\n    "astro": "1.0.0"\n  }\n}\n',
+  });
+  commit(site, 'name the site');
+  await release({
+    'package.json':
+      '{\n  "name": "spaceship",\n  "version": "2.0.0",\n  "dependencies": {\n    "astro": "2.0.0"\n  }\n}\n',
+    'pnpm-lock.yaml': 'lock: v2\n',
+  });
+
+  const result = update();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.deepEqual(JSON.parse(await read(site, 'package.json')), {
+    name: 'my-site',
+    private: true,
+    dependencies: { astro: '2.0.0' },
+  });
+  assert.equal(await read(site, 'pnpm-lock.yaml'), 'lock: v2\n');
+});
+
+test('leaves the engine release notes in the engine repository', async (t) => {
+  const { site, release, update } = await setup(t);
+  await release({
+    'CHANGELOG.md': '# Changelog\n\n## [2.0.0]\n',
+    'src/engine.ts': 'export const version = 2;\n',
+  });
+
+  const result = update();
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await read(site, 'src/engine.ts'), /version = 2/);
+  await assert.rejects(read(site, 'CHANGELOG.md'));
 });

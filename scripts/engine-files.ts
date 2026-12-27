@@ -14,7 +14,6 @@ export const ENGINE_PATHS = [
   '.editorconfig',
   '.prettierignore',
   '.prettierrc',
-  'CHANGELOG.md',
   'LICENSE',
   'astro.config.mjs',
   'eslint.config.js',

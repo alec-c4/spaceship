@@ -8,6 +8,14 @@ const SOURCE = 'https://github.com/alec-c4/spaceship.git';
 const USAGE =
   'pnpm engine:update [<version>] [--base <version>] [--from <repository>]; ' +
   `<version> defaults to master, <repository> to ${SOURCE}`;
+const SITE_PACKAGE_FIELDS = ['name', 'version', 'private'];
+
+function withoutSiteFields(manifest: Record<string, unknown>) {
+  return Object.fromEntries(
+    Object.entries(manifest).filter(([key]) => !SITE_PACKAGE_FIELDS.includes(key))
+  );
+}
+
 // Fetched versions live here only while the update runs, so the site keeps no engine refs.
 const SCRATCH = 'refs/engine-update';
 
@@ -160,11 +168,21 @@ const mergedPackage = mergeJson(
   ourPackage,
   theirPackage,
   packageConflicts
+) as Record<string, unknown>;
+// The name, version and private flag describe the project itself: a site keeps its own, and its engine
+// version lives in site/engine.json.
+for (const key of SITE_PACKAGE_FIELDS) {
+  if (key in ourPackage) mergedPackage[key] = ourPackage[key];
+  else delete mergedPackage[key];
+}
+conflicts.push(
+  ...packageConflicts
+    .filter((key) => !SITE_PACKAGE_FIELDS.includes(key))
+    .map((key) => `package.json ${key}`)
 );
-conflicts.push(...packageConflicts.map((key) => `package.json ${key}`));
 writeFileSync('package.json', `${JSON.stringify(mergedPackage, null, 2)}\n`);
 let refreshLockfile = false;
-if (isDeepStrictEqual(mergedPackage, theirPackage)) {
+if (isDeepStrictEqual(withoutSiteFields(mergedPackage), withoutSiteFields(theirPackage))) {
   writeFileSync('pnpm-lock.yaml', git('show', `${target}:pnpm-lock.yaml`));
 } else {
   refreshLockfile = true;

@@ -3,7 +3,9 @@
 A Spaceship site has two parts:
 
 - **The engine**: `src/`, `scripts/`, `tests/`, `docs/`, the root configuration files and the CI and Dependabot settings in `.github/`. Updates replace it. Other workflows in `.github/workflows/`, such as a deploy, are yours.
-- **Your site**: everything in `site/`, namely posts, projects, pages, assets, `site/config.ts`, your design files and `site/engine.json`. Updates never touch it.
+- **Your site**: everything in `site/`, namely posts, projects, pages, assets, `site/config.ts`, your design files and `site/engine.json`. Updates never touch it. Your `README.md` and the `name`, `version` and `private` fields of `package.json` are yours too.
+
+Spaceship has releases and a changelog; your site does not need either. It runs some version of the engine, recorded in `site/engine.json`, and moves to a newer one whenever you update. `CHANGELOG.md` stays in the Spaceship repository: read the changes there before you update.
 
 `pnpm engine:update` brings the changes of a newer engine into your project and leaves `site/` alone. Your site and Spaceship stay separate repositories: the command fetches what it needs from Spaceship and leaves no Spaceship branches, tags, remotes or fetch records in yours. Do not merge the Spaceship repository into yours instead: it would also bring the template's demo posts and settings into `site/`.
 
@@ -28,7 +30,7 @@ The command:
    - your own changes to an engine file are kept when they do not overlap the update;
    - overlapping changes are left as conflict markers in the file and reported.
    - an engine file you deleted stays deleted; when the update changes it, the file is listed as skipped.
-5. Merges `package.json` by key: dependencies and scripts you added are kept, versions the engine changed are updated. When your `package.json` then matches the engine's, `pnpm-lock.yaml` is taken from the engine; otherwise run `pnpm install` to refresh it.
+5. Merges `package.json` by key: dependencies and scripts you added are kept, versions the engine changed are updated. The `name`, `version` and `private` fields stay as your site has them; a site without `version` gets none. When your `package.json` then matches the engine's, `pnpm-lock.yaml` is taken from the engine; otherwise run `pnpm install` to refresh it.
 6. Records the new version in `site/engine.json`: the release tag when you name one, otherwise the commit.
 
 The command needs access to the Spaceship repository; pass `--from` with a local clone to update offline. A site that still has Spaceship as a remote of its own can keep naming its refs, such as `upstream/master`; see [Stop tracking Spaceship as a remote](#stop-tracking-spaceship-as-a-remote) to remove it.
@@ -108,4 +110,4 @@ From then on run only `pnpm engine:update`.
 
 ## For maintainers
 
-Each release tag `vX.Y.Z` sets `"version": "X.Y.Z"` in `package.json` and `"ref": "vX.Y.Z"` in `site/engine.json`, so a site created from the release knows its engine version. A test checks that the two match. Paths owned by the engine are listed in `scripts/engine-files.ts`.
+Each release tag `vX.Y.Z` sets `"version": "X.Y.Z"` in `package.json` and `"ref": "vX.Y.Z"` in `site/engine.json`, so a site created from the release knows its engine version. A test checks that the two match in the Spaceship repository; a site that removes `version` skips it. `CHANGELOG.md` belongs to the Spaceship repository only and is not an engine file. Paths owned by the engine are listed in `scripts/engine-files.ts`.
