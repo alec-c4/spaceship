@@ -11,6 +11,7 @@ import { getCollection, type CollectionEntry } from 'astro:content';
 export async function getPublishedPosts(): Promise<CollectionEntry<'posts'>[]> {
   const posts = await getCollection('posts');
   assertUniqueSlugs(posts);
+  assertKnownProjects(posts, await getCollection('projects'));
 
   // In development, show all posts including drafts and future-dated ones
   if (import.meta.env.DEV) {
@@ -74,6 +75,21 @@ function assertConsistentTags(posts: CollectionEntry<'posts'>[]) {
         );
       }
       spellings.set(key, { tag, file: post.filePath ?? post.id });
+    }
+  }
+}
+
+function assertKnownProjects(
+  posts: CollectionEntry<'posts'>[],
+  projects: CollectionEntry<'projects'>[]
+) {
+  const ids = new Set(projects.map((project) => project.id));
+  for (const post of posts) {
+    const unknown = post.data.projects.filter((id) => !ids.has(id));
+    if (unknown.length > 0) {
+      throw new Error(
+        `${post.filePath ?? post.id} names projects that do not exist: ${unknown.join(', ')}. Use the file name of a project in site/content/projects.`
+      );
     }
   }
 }

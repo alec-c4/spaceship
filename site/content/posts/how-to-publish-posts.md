@@ -292,6 +292,19 @@ translatedPosts:
 
 This will automatically display an "Available in: 🇷🇺 RU" link on the English post, and "Available in: 🇺🇸 EN" on the Russian post.
 
+## Posts About a Project
+
+To show a post on the page of a project, name the project in `projects`: the file name of the project in `site/content/projects`, without the extension.
+
+```yaml
+---
+title: 'Mission Control 2.0'
+projects: ['mission-control']
+---
+```
+
+The project page lists its posts, newest first, under "Posts about this project". A translated post is listed once, in the site language. Projects with `directLink: true` have no page of their own, so their posts are not listed anywhere. A name that matches no project stops the build.
+
 ## Advanced Features
 
 ### MDX Support

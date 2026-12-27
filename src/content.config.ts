@@ -33,6 +33,7 @@ const posts = defineCollection({
         })
         .optional(),
       translatedPosts: z.record(z.string(), z.string()).optional(), // lang -> slug mapping
+      projects: z.array(z.string()).default([]),
     })
     .refine((post) => !post.updatedDate || post.updatedDate >= post.pubDate, {
       message: 'updatedDate is earlier than pubDate',

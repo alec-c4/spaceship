@@ -204,6 +204,8 @@ directLink: true # Link directly to project vs detail page
 ---
 ```
 
+Posts name the projects they are about with `projects` in their frontmatter, and a project page lists them; see [How to Publish Posts](/posts/how-to-publish-posts#posts-about-a-project).
+
 ### Appearances Schema
 
 ```yaml

@@ -8,6 +8,7 @@ canonicalURL: 'https://example.com/original-post'
 ogImage: '/og.png'
 showCTA: false
 showComments: false
+projects: ['mission-control']
 ---
 
 This post uses the optional fields of the frontmatter. Each one changes something you can see on this page or in its source:
@@ -22,6 +23,7 @@ canonicalURL: 'https://example.com/original-post' # [!code highlight]
 ogImage: '/og.png' # [!code highlight]
 showCTA: false # [!code highlight]
 showComments: false # [!code highlight]
+projects: ['mission-control'] # [!code highlight]
 ---
 ```
 
@@ -36,6 +38,10 @@ Social networks show this image when the post is shared. Without the field, Spac
 ## showCTA and showComments
 
 The call to action from `site/cta.md` is left out at the end of this post, and so are the comments. Both are on by default; the comments also need the Giscus settings in `site/config.ts`.
+
+## projects
+
+This post is about the [Mission Control](/projects/mission-control/) project, so the project page lists it under its posts.
 
 ## Other fields
 

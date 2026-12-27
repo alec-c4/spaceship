@@ -1,4 +1,5 @@
 import { getCollection, type CollectionEntry } from 'astro:content';
+import { SITE } from '@/config';
 import type { PostSummary } from '@/design/types';
 import { getPostSlug, getPublishedPosts } from '@/lib/utils/posts';
 import { getReadTime } from '@/lib/utils/readTime';
@@ -33,6 +34,32 @@ export function getPostSummary(entry: CollectionEntry<'posts'>): PostSummary {
     lang: entry.data.lang,
     readTime: getReadTime(entry.body || '', entry.data.lang),
   };
+}
+
+const baseLanguage = (lang: string) => lang.toLowerCase().split('-')[0];
+
+/**
+ * Published posts that name the project in their `projects`, newest first. A translated post is
+ * listed once: in the site language when that version is about the project too.
+ */
+export async function getProjectPosts(project: CollectionEntry<'projects'>) {
+  const posts = (await getPosts()).filter((post) => post.data.projects.includes(project.id));
+  const inSiteLanguage = (post: CollectionEntry<'posts'>) =>
+    baseLanguage(post.data.lang) === baseLanguage(SITE.lang);
+  const siteLanguagePosts = posts.filter(inSiteLanguage);
+  const listed = new Set(siteLanguagePosts.map(getPostSlug));
+  // Either side of a translation may be the only one that names the other.
+  const translated = new Set(
+    siteLanguagePosts.flatMap((post) => Object.values(post.data.translatedPosts ?? {}))
+  );
+  return posts
+    .filter(
+      (post) =>
+        inSiteLanguage(post) ||
+        (!translated.has(getPostSlug(post)) &&
+          !Object.values(post.data.translatedPosts ?? {}).some((slug) => listed.has(slug)))
+    )
+    .map(getPostSummary);
 }
 
 /** Projects in their `order`. */
