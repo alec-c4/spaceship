@@ -5,6 +5,9 @@ link: 'https://example.com/planetaria'
 github: 'https://github.com/example/planetaria'
 tags: ['svelte', 'node.js', 'postgresql']
 types: ['commercial', 'social']
+kind: 'startup'
+archived: true
+period: '2019–2021'
 image: '/og.png'
 order: 2
 ---

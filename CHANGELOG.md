@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Projects can be startups as well as open source: `kind: 'startup'` puts a project in its own "Startups" section of the projects page, shown with headings when the site has both kinds. `archived: true` moves a closed project after the active ones and marks it "Closed" on its card and page, and an optional `period` shows when the project ran.
+
 ### Changed
 
 - `pnpm engine:update` fetches the engine from the Spaceship repository itself and leaves no Spaceship branches, tags, remotes or fetch records in the site's repository, so the site's history shows only its own commits. Adding Spaceship as a remote and running `git fetch upstream --tags` is no longer needed; `--from` takes a fork or a local clone, and a new `SOURCE_UNREACHABLE` code reports a repository that cannot be read. Refs of an existing `upstream` remote still work.

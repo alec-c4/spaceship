@@ -63,8 +63,22 @@ export async function getProjectPosts(project: CollectionEntry<'projects'>) {
 }
 
 /** Projects in their `order`. */
+/** Projects in their order, closed ones after the active ones. */
 export async function getProjects() {
-  return (await getCollection('projects')).sort((a, b) => a.data.order - b.data.order);
+  return (await getCollection('projects')).sort(
+    (a, b) => Number(a.data.archived) - Number(b.data.archived) || a.data.order - b.data.order
+  );
+}
+
+const PROJECT_KINDS = ['open-source', 'startup'] as const;
+
+/** The projects split by kind, open source first, leaving out kinds without projects. */
+export async function getProjectSections() {
+  const projects = await getProjects();
+  return PROJECT_KINDS.map((kind) => ({
+    kind,
+    projects: projects.filter((project) => project.data.kind === kind),
+  })).filter((section) => section.projects.length > 0);
 }
 
 /** A project that links straight to its own site has no page of its own. */

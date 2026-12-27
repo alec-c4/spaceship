@@ -53,6 +53,19 @@ const schema = getBreadcrumbSchema([
             {project.data.title}
           </h1>
 
+          {(project.data.archived || project.data.period) && (
+            <div class="flex flex-wrap items-center gap-3">
+              {project.data.archived && (
+                <span class="inline-flex items-center px-2.5 py-1 rounded text-xs font-bold uppercase tracking-wide bg-muted text-muted-foreground border border-border">
+                  {messages.closedProject}
+                </span>
+              )}
+              {project.data.period && (
+                <span class="text-sm font-medium text-muted-foreground">{project.data.period}</span>
+              )}
+            </div>
+          )}
+
           <p class="text-lg sm:text-xl text-muted-foreground leading-relaxed border-l-4 border-primary/30 pl-6 py-2">
             {project.data.description}
           </p>

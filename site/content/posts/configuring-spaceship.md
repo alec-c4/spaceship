@@ -198,11 +198,16 @@ link: 'https://project-url.com'
 github: 'https://github.com/user/repo' # Optional
 tags: ['astro', 'svelte']
 types: ['commercial', 'open-source', 'social']
+kind: 'open-source' # open-source (default) or startup
+archived: false # true for a closed project
+period: '2019–2021' # Optional, shown as written
 image: '/images/project.png' # Optional
 order: 0 # Display order (lower = first)
 directLink: true # Link directly to project vs detail page
 ---
 ```
+
+When the site has projects of both kinds, the projects page shows them in two sections, "Open source" and "Startups"; with one kind it shows a single list without headings. `types` only adds badges to a card and does not choose its section. Closed projects come after the active ones of their section and carry a "Closed" badge on their card and page, next to `period` when it is set.
 
 Posts name the projects they are about with `projects` in their frontmatter, and a project page lists them; see [How to Publish Posts](/posts/how-to-publish-posts#posts-about-a-project).
 
