@@ -38,7 +38,6 @@ Spaceship uses your copy from then on. The home page and its layout in this demo
 ## Updates
 
 ```bash
-git fetch upstream --tags
 pnpm engine:update v1.4.0
 pnpm theme:diff
 ```

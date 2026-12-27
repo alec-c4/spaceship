@@ -52,7 +52,7 @@ const ENGINE_V1 = {
   'site/content/posts/demo.md': 'Demo post v1\n',
 };
 
-/** An upstream engine repository and a site started from its first version without its history. */
+/** An upstream engine repository and a site that started from its first version and does not track it. */
 async function setup(t: TestContext) {
   const root = await mkdtemp(path.join(tmpdir(), 'spaceship-update-'));
   t.after(() => rm(root, { recursive: true, force: true }));
@@ -73,7 +73,6 @@ async function setup(t: TestContext) {
     'site/engine.json': `{ "ref": "${v1}" }\n`,
   });
   commit(site, 'my site');
-  git(site, 'remote', 'add', 'upstream', upstream);
 
   return {
     upstream,
@@ -81,12 +80,14 @@ async function setup(t: TestContext) {
     v1,
     async release(files: Record<string, string | null>, message = 'v2') {
       await write(upstream, files);
-      const sha = commit(upstream, message);
-      git(site, 'fetch', '-q', 'upstream');
-      return sha;
+      return commit(upstream, message);
     },
     update(...args: string[]) {
-      return spawnSync(process.execPath, [script, ...args], { cwd: site, env, encoding: 'utf8' });
+      return spawnSync(process.execPath, [script, '--from', upstream, ...args], {
+        cwd: site,
+        env,
+        encoding: 'utf8',
+      });
     },
   };
 }
@@ -194,9 +195,12 @@ test('finds the base version in the history of a site cloned from upstream', asy
   await write(clone, { 'site/content/posts/mine.md': 'My post\n' });
   commit(clone, 'my site');
   const v2 = await release({ 'src/engine.ts': 'export const version = 2;\n' });
-  git(clone, 'fetch', '-q', 'upstream');
 
-  const result = spawnSync(process.execPath, [script], { cwd: clone, env, encoding: 'utf8' });
+  const result = spawnSync(process.execPath, [script, '--from', upstream], {
+    cwd: clone,
+    env,
+    encoding: 'utf8',
+  });
 
   assert.equal(result.status, 0, result.stderr);
   assert.match(await read(clone, 'src/engine.ts'), /version = 2/);
@@ -205,7 +209,6 @@ test('finds the base version in the history of a site cloned from upstream', asy
 
 test('reports an engine that is already up to date and changes nothing', async (t) => {
   const { site, update } = await setup(t);
-  git(site, 'fetch', '-q', 'upstream');
   const before = await read(site, 'site/engine.json');
 
   const result = update();
@@ -222,7 +225,7 @@ test('rejects an unknown version and malformed arguments with stable codes', asy
   assert.equal(unknown.status, 2);
   assert.match(unknown.stderr, /^UNKNOWN_REF: .*no-such-branch/m);
 
-  for (const args of [['--base'], ['a', 'b'], ['--force']]) {
+  for (const args of [['--base'], ['a', 'b'], ['--force'], ['--from'], ['--from', 'x']]) {
     const result = update(...args);
     assert.equal(result.status, 2, args.join(' '));
     assert.match(result.stderr, /^USAGE: /m);
@@ -308,7 +311,6 @@ test('records a release tag when it updates the site to one', async (t) => {
   commit(site, 'record the release');
   await release({ 'src/engine.ts': 'export const version = 2;\n' });
   git(upstream, 'tag', 'v2.0.0');
-  git(site, 'fetch', '-q', '--tags', 'upstream');
 
   const result = update('v2.0.0');
 
@@ -330,11 +332,11 @@ test('skips engine files the site deleted and reports them', async (t) => {
   await write(site, { 'src/removed.ts': 'export const removed = 1;\n' });
   commit(site, 'add a file that will be removed');
   // The engine ships src/removed.ts, which this site then deletes.
-  await release({ 'src/removed.ts': 'export const removed = 1;\n' }, 'ship removed');
-  git(site, 'fetch', '-q', 'upstream');
-  await write(site, {
-    'site/engine.json': `{ "ref": "${git(site, 'rev-parse', 'upstream/master')}" }\n`,
-  });
+  const shipped = await release(
+    { 'src/removed.ts': 'export const removed = 1;\n' },
+    'ship removed'
+  );
+  await write(site, { 'site/engine.json': `{ "ref": "${shipped}" }\n` });
   await write(site, { 'src/removed.ts': null });
   commit(site, 'delete an engine file');
   await release({
@@ -388,4 +390,80 @@ test('brings the repository automation of the engine along with its code', async
     'name: Dependabot auto-merge\n'
   );
   await assert.rejects(read(site, '.github/workflows/deploy.yml'));
+});
+
+function refs(root: string) {
+  return git(root, 'for-each-ref', '--format=%(refname) %(objectname)');
+}
+
+test('leaves no remote, tag, branch or fetch record of the engine in the site', async (t) => {
+  const { upstream, site, release, update } = await setup(t);
+  await release({ 'src/engine.ts': 'export const version = 2;\n' });
+  git(upstream, 'tag', 'v2.0.0');
+  const before = refs(site);
+
+  const result = update('v2.0.0');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await read(site, 'src/engine.ts'), /version = 2/);
+  assert.equal(refs(site), before);
+  assert.equal(git(site, 'remote'), '');
+  await assert.rejects(read(site, '.git/FETCH_HEAD'));
+});
+
+test('cleans up after itself when the update stops on a conflict', async (t) => {
+  const { site, release, update } = await setup(t);
+  await write(site, { 'src/engine.ts': 'export const version = 100;\n' });
+  commit(site, 'customize the engine');
+  await release({ 'src/engine.ts': 'export const version = 2;\n' });
+  const before = refs(site);
+
+  const result = update();
+
+  assert.equal(result.status, 1);
+  assert.equal(refs(site), before);
+});
+
+test('reports a source repository it cannot read with a stable code and changes nothing', async (t) => {
+  const { site, v1 } = await setup(t);
+
+  const result = spawnSync(process.execPath, [script, '--from', path.join(site, 'nowhere')], {
+    cwd: site,
+    env,
+    encoding: 'utf8',
+  });
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /^SOURCE_UNREACHABLE: .*nowhere/m);
+  assert.equal(git(site, 'status', '--porcelain'), '');
+  assert.equal(JSON.parse(await read(site, 'site/engine.json')).ref, v1);
+});
+
+test('still takes a version the site already fetched from a remote of its own', async (t) => {
+  const { upstream, site, release, update } = await setup(t);
+  const v2 = await release({ 'src/engine.ts': 'export const version = 2;\n' });
+  git(site, 'remote', 'add', 'upstream', upstream);
+  git(site, 'fetch', '-q', 'upstream');
+
+  const result = update('upstream/master');
+
+  assert.equal(result.status, 0, result.stderr);
+  assert.match(await read(site, 'src/engine.ts'), /version = 2/);
+  assert.equal(JSON.parse(await read(site, 'site/engine.json')).ref, v2);
+});
+
+test('never takes a branch of the site itself for the engine', async (t) => {
+  const { upstream, site, v1 } = await setup(t);
+  git(site, 'fetch', '-q', upstream, `${v1}:refs/heads/engine-base`);
+  git(site, 'branch', '-q', '-D', 'engine-base');
+
+  const result = spawnSync(process.execPath, [script, '--from', path.join(site, 'nowhere')], {
+    cwd: site,
+    env,
+    encoding: 'utf8',
+  });
+
+  assert.equal(result.status, 2);
+  assert.match(result.stderr, /^SOURCE_UNREACHABLE: /m);
+  assert.equal(git(site, 'status', '--porcelain'), '');
 });

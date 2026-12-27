@@ -4,7 +4,12 @@ import { isDeepStrictEqual } from 'node:util';
 import { ENGINE_PATHS, ENGINE_VERSION_FILE } from './engine-files.ts';
 import { mergeJson } from './json-merge.ts';
 
-const USAGE = 'pnpm engine:update [<ref>] [--base <ref>]; <ref> defaults to upstream/master';
+const SOURCE = 'https://github.com/alec-c4/spaceship.git';
+const USAGE =
+  'pnpm engine:update [<version>] [--base <version>] [--from <repository>]; ' +
+  `<version> defaults to master, <repository> to ${SOURCE}`;
+// Fetched versions live here only while the update runs, so the site keeps no engine refs.
+const SCRATCH = 'refs/engine-update';
 
 function git(...args: string[]) {
   return execFileSync('git', args, { encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] });
@@ -15,33 +20,74 @@ function fail(code: string, message: string, status: number): never {
   process.exit(status);
 }
 
-function commitOf(ref: string) {
+function localCommit(ref: string) {
   const result = spawnSync('git', ['rev-parse', '--verify', '--quiet', `${ref}^{commit}`], {
     encoding: 'utf8',
   });
-  if (result.status !== 0) {
-    fail('UNKNOWN_REF', `no commit "${ref}"; run git fetch upstream first.`, 2);
+  return result.status === 0 ? result.stdout.trim() : undefined;
+}
+
+process.on('exit', () => {
+  const scratch = git('for-each-ref', '--format=%(refname)', SCRATCH).trim();
+  for (const ref of scratch.split('\n').filter(Boolean)) git('update-ref', '-d', ref);
+});
+
+let fetches = 0;
+
+/** A version of the engine: a tag, branch or full commit of the source, or a ref the site has. */
+function resolve(source: string, version: string) {
+  const known = /^[0-9a-f]{40}$/.test(version) ? localCommit(version) : undefined;
+  if (known) return { commit: known, tag: false };
+  const wanted = /^[0-9a-f]{40}$/.test(version)
+    ? [version]
+    : [`refs/tags/${version}`, `refs/heads/${version}`];
+  for (const ref of wanted) {
+    const into = `${SCRATCH}/${fetches++}`;
+    const fetched = spawnSync(
+      'git',
+      ['fetch', '-q', '--no-tags', '--no-write-fetch-head', source, `+${ref}:${into}`],
+      { encoding: 'utf8' }
+    );
+    if (fetched.status === 0) {
+      return {
+        commit: git('rev-parse', `${into}^{commit}`).trim(),
+        tag: ref.startsWith('refs/tags/'),
+      };
+    }
   }
-  return result.stdout.trim();
+  if (spawnSync('git', ['ls-remote', '-q', source, 'HEAD']).status !== 0) {
+    fail('SOURCE_UNREACHABLE', `could not read the engine repository ${source}.`, 2);
+  }
+  // A site that still fetches the engine through a remote of its own may name its refs and
+  // tags, never its own branches.
+  const remote = localCommit(`refs/remotes/${version}`);
+  if (remote) return { commit: remote, tag: false };
+  const tagged = localCommit(`refs/tags/${version}`);
+  if (tagged) return { commit: tagged, tag: true };
+  fail('UNKNOWN_REF', `${source} has no version "${version}".`, 2);
 }
 
 function parseArgs(args: string[]) {
   let target: string | undefined;
   let base: string | undefined;
+  let from: string | undefined;
   for (let index = 0; index < args.length; index++) {
     const arg = args[index];
-    if (arg === '--base' && args[index + 1] && !base) base = args[++index];
+    const value = args[index + 1];
+    const hasValue = value !== undefined && !value.startsWith('-');
+    if (arg === '--base' && hasValue && !base) base = args[++index];
+    else if (arg === '--from' && hasValue && !from) from = args[++index];
     else if (!arg.startsWith('-') && !target) target = arg;
     else fail('USAGE', USAGE, 2);
   }
-  return { target: target ?? 'upstream/master', base };
+  return { target: target ?? 'master', base, from: from ?? SOURCE };
 }
 
-/** The engine commit the site runs: recorded, given, or shared with upstream in git history. */
-function findBase(target: string, given: string | undefined) {
-  if (given) return commitOf(given);
+/** The engine commit the site runs: recorded, given, or shared with the engine in git history. */
+function findBase(source: string, target: string, given: string | undefined) {
+  if (given) return resolve(source, given).commit;
   if (existsSync(ENGINE_VERSION_FILE)) {
-    return commitOf(JSON.parse(readFileSync(ENGINE_VERSION_FILE, 'utf8')).ref);
+    return resolve(source, JSON.parse(readFileSync(ENGINE_VERSION_FILE, 'utf8')).ref).commit;
   }
   const shared = spawnSync('git', ['merge-base', 'HEAD', target], { encoding: 'utf8' });
   if (shared.status === 0) return shared.stdout.trim();
@@ -63,8 +109,9 @@ if (git('status', '--porcelain').trim()) {
   );
 }
 
-const target = commitOf(args.target);
-const base = findBase(target, args.base);
+const resolved = resolve(args.from, args.target);
+const target = resolved.commit;
+const base = findBase(args.from, target, args.base);
 if (base === target) {
   console.log(`The engine is up to date at ${target.slice(0, 12)}.`);
   process.exit(0);
@@ -126,9 +173,7 @@ if (isDeepStrictEqual(mergedPackage, theirPackage)) {
 // The applied changes, conflicts included, now belong to the target version.
 // A release tag stays readable and lets a template ship its own version; anything else is
 // recorded as the commit it points to.
-const isTag =
-  spawnSync('git', ['rev-parse', '--verify', '--quiet', `refs/tags/${args.target}`]).status === 0;
-const ref = isTag ? args.target : target;
+const ref = resolved.tag ? args.target : target;
 writeFileSync(ENGINE_VERSION_FILE, `${JSON.stringify({ ref }, null, 2)}\n`);
 
 const changed = git('status', '--porcelain', '--untracked-files=all').trim();

@@ -197,11 +197,9 @@ More details: [Astro Deployment Guide](https://docs.astro.build/en/guides/deploy
 
 ## � Updating
 
-`site/` holds your content, settings and design; everything else is the engine. `pnpm engine:update` brings a newer engine into your project, merges your own changes to engine files and never touches `site/`:
+`site/` holds your content, settings and design; everything else is the engine. `pnpm engine:update` brings a newer engine into your project, merges your own changes to engine files and never touches `site/`. It fetches the engine from the Spaceship repository and leaves no Spaceship branches, tags or remotes in yours:
 
 ```bash
-git remote add upstream https://github.com/alec-c4/spaceship.git   # once
-git fetch upstream --tags
 pnpm engine:update v1.4.0
 pnpm install && pnpm check && pnpm test
 ```

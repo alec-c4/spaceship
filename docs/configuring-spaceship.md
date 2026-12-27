@@ -245,16 +245,14 @@ The full list of tokens, the home page, layout and component replacements and th
 
 ## Updating Spaceship
 
-Run `pnpm engine:update` to bring a newer engine into your project. It applies the engine changes with a three-way merge, keeps your own dependencies and never touches `site/`:
+Run `pnpm engine:update` to bring a newer engine into your project. It applies the engine changes with a three-way merge, keeps your own dependencies and never touches `site/`. It fetches the engine from the Spaceship repository and leaves no Spaceship branches, tags or remotes in yours:
 
 ```bash
-git remote add upstream https://github.com/alec-c4/spaceship.git   # once
-git fetch upstream --tags
 pnpm engine:update v1.4.0
 pnpm install && pnpm check && pnpm test
 ```
 
-Do not use `git merge upstream/master`: it would also bring the template's demo content into `site/`. See [Updating Spaceship](updating.md) for details.
+Do not merge the Spaceship repository into yours: it would also bring the template's demo content into `site/`. See [Updating Spaceship](updating.md) for details.
 
 ## Deployment
 

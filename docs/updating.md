@@ -5,21 +5,12 @@ A Spaceship site has two parts:
 - **The engine**: `src/`, `scripts/`, `tests/`, `docs/`, the root configuration files and the CI and Dependabot settings in `.github/`. Updates replace it. Other workflows in `.github/workflows/`, such as a deploy, are yours.
 - **Your site**: everything in `site/`, namely posts, projects, pages, assets, `site/config.ts`, your design files and `site/engine.json`. Updates never touch it.
 
-`pnpm engine:update` brings the changes of a newer engine into your project and leaves `site/` alone. Do not use `git merge upstream/master` instead: it would also bring the template's demo posts and settings into `site/`.
+`pnpm engine:update` brings the changes of a newer engine into your project and leaves `site/` alone. Your site and Spaceship stay separate repositories: the command fetches what it needs from Spaceship and leaves no Spaceship branches, tags, remotes or fetch records in yours. Do not merge the Spaceship repository into yours instead: it would also bring the template's demo posts and settings into `site/`.
 
 ## Update
 
-Once, add the Spaceship repository as a remote:
-
 ```bash
-git remote add upstream https://github.com/alec-c4/spaceship.git
-```
-
-For each update:
-
-```bash
-git fetch upstream --tags
-pnpm engine:update v1.4.0     # a release; without a version: the latest upstream/master
+pnpm engine:update v1.4.0     # a release; without a version: the latest master
 git diff --cached             # review what changed
 pnpm install
 pnpm check && pnpm test && pnpm build
@@ -30,16 +21,17 @@ git commit -m "chore: update spaceship to v1.4.0"
 The command:
 
 1. Refuses to start while you have uncommitted changes, so the update can be reviewed on its own.
-2. Reads the engine version your site runs from `site/engine.json`. A new site already has it. A site without it uses the commit it shares with Spaceship in its git history, or the version you pass with `--base v1.3.0`.
-3. Applies the engine changes between that version and the new one to engine files only, with a three-way merge:
+2. Fetches the new version, a release tag, a branch or a full commit, from `https://github.com/alec-c4/spaceship.git`, or from the repository you pass with `--from <url or path>`, for example a fork or a local clone. The fetched commits are kept under a temporary name and dropped when the command ends.
+3. Reads the engine version your site runs from `site/engine.json` and fetches it the same way. A new site already has it. A site without it uses the commit it shares with Spaceship in its git history, or the version you pass with `--base v1.3.0`.
+4. Applies the engine changes between that version and the new one to engine files only, with a three-way merge:
    - an engine file you never changed takes the new version;
    - your own changes to an engine file are kept when they do not overlap the update;
    - overlapping changes are left as conflict markers in the file and reported.
    - an engine file you deleted stays deleted; when the update changes it, the file is listed as skipped.
-4. Merges `package.json` by key: dependencies and scripts you added are kept, versions the engine changed are updated. When your `package.json` then matches the engine's, `pnpm-lock.yaml` is taken from the engine; otherwise run `pnpm install` to refresh it.
-5. Records the new version in `site/engine.json`.
+5. Merges `package.json` by key: dependencies and scripts you added are kept, versions the engine changed are updated. When your `package.json` then matches the engine's, `pnpm-lock.yaml` is taken from the engine; otherwise run `pnpm install` to refresh it.
+6. Records the new version in `site/engine.json`: the release tag when you name one, otherwise the commit.
 
-The command works offline: only `git fetch` uses the network, and only when you run it.
+The command needs access to the Spaceship repository; pass `--from` with a local clone to update offline. A site that still has Spaceship as a remote of its own can keep naming its refs, such as `upstream/master`; you can remove that remote and its tags (`git remote remove upstream`, then `git tag -d` for the Spaceship tags).
 
 ### Exit codes
 
@@ -50,7 +42,8 @@ The command works offline: only `git fetch` uses the network, and only when you 
 | 1    | `APPLY_FAILED`        | git could not apply the changes; its message is shown.                          |
 | 2    | `DIRTY_WORKTREE`      | Commit or stash your changes first.                                             |
 | 2    | `ENGINE_BASE_UNKNOWN` | No `site/engine.json` and no shared history: pass `--base <version>`.           |
-| 2    | `UNKNOWN_REF`         | The version does not exist locally: run `git fetch upstream --tags`.            |
+| 2    | `SOURCE_UNREACHABLE`  | The Spaceship repository could not be read: check the network or `--from`.      |
+| 2    | `UNKNOWN_REF`         | The Spaceship repository has no such tag, branch or commit.                     |
 | 2    | `USAGE`               | Unknown or repeated arguments.                                                  |
 
 To undo an update before committing it, run `git reset --hard`.
